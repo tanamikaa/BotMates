@@ -83,10 +83,10 @@ def start(port: int, data: Path, extra_env: dict | None = None) -> tuple[Human, 
     human = Human(url, token)
     try:
         wait_until(human.overview, "the hub")
-        for role in TEAM:
+        for number, role in enumerate(TEAM, start=1):  # one by one, so ties rank the same every time
             processes.append(launch("agents", role, "--hub", url, "--keys", str(data / "keys")))
-        lead = wait_until(lambda: next((a for a in human.overview()["agents"]
-                                        if "make_quiz" in a["skills"]), None), "the Lead")
+            wait_until(lambda: len(human.overview()["agents"]) >= number, f"the {role} to join")
+        lead = next(a for a in human.overview()["agents"] if "make_quiz" in a["skills"])
         # A person has to choose the first trusted agent. This line stands in for
         # clicking Approve on the dashboard.
         human.do(f"agents/{lead['agent_id']}/approve")

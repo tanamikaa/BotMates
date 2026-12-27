@@ -1,6 +1,6 @@
 """Where the agents' answers come from. Set BOTMATES_BRAIN in .env:
 
-  live     ask an AI model, and save what it says in recordings/
+  live     ask an AI model (record.py also saves what it says in recordings/)
   replay   reuse saved AI answers, so no key or internet is needed
   rules    small built-in rules, no AI at all
   auto     replay if recordings exist, otherwise rules (the default)
@@ -134,9 +134,11 @@ def _ask_model(model: str, prompt: str, field: str, size: int, tries: int = 4) -
             if response.status_code == 200:
                 reply = json.loads(response.json()["choices"][0]["message"]["content"])
                 items = reply.get(field)
+                if field == "questions" and isinstance(items, list):
+                    items = _without_repeats(items)
                 if isinstance(items, list) and len(items) >= size:
                     return items[:size]
-                problem = "reply was too short"
+                problem = "reply was too short or repeated itself"
             else:
                 problem = f"status {response.status_code}"
                 wait = _seconds_to_wait(response)
@@ -145,6 +147,17 @@ def _ask_model(model: str, prompt: str, field: str, size: int, tries: int = 4) -
         if attempt < tries - 1:
             time.sleep(wait)
     raise AICallFailed(problem)
+
+
+def _without_repeats(questions: list) -> list:
+    """A writer should notice when its AI gives the same sum twice."""
+    kept = {}
+    for q in questions:
+        if isinstance(q, dict):
+            numbers = sorted([str(q.get("a")), str(q.get("b"))]) if q.get("op") in ("+", "*") \
+                else [str(q.get("a")), str(q.get("b"))]
+            kept.setdefault((str(q.get("op")), *numbers), q)
+    return list(kept.values())
 
 
 def _seconds_to_wait(response) -> float:
@@ -165,6 +178,8 @@ def load_recording(agent: str) -> dict:
 
 
 def _save_recording(agent: str, kind: str, item: dict):
+    if os.environ.get("BOTMATES_RECORD") != "yes":
+        return
     data = load_recording(agent)
     data.setdefault(kind, []).append(item)
     RECORDINGS.mkdir(exist_ok=True)

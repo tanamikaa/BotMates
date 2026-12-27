@@ -163,6 +163,7 @@ def test_live_ai_is_recorded_and_replayed(monkeypatch, tmp_path):
 
     monkeypatch.setattr(brain, "RECORDINGS", tmp_path / "recordings")  # doesn't exist yet
     monkeypatch.setattr(httpx, "post", fake_post)
+    monkeypatch.setenv("BOTMATES_RECORD", "yes")
     monkeypatch.setenv("LLM_API_KEY", "not-a-real-key")
     monkeypatch.setenv("BOTMATES_BRAIN", "live")
     texts = [q["text"] for q in questions]
@@ -177,9 +178,9 @@ def test_live_ai_is_recorded_and_replayed(monkeypatch, tmp_path):
     assert "not-a-real-key" not in "".join(p.read_text() for p in tmp_path.rglob("*.json"))
 
 
-def test_a_short_ai_reply_is_asked_for_again(monkeypatch, tmp_path):
+def test_a_short_or_repeating_ai_reply_is_asked_for_again(monkeypatch, tmp_path):
     full = brain.write_with_rules(12)
-    replies = iter([full[:7], full])
+    replies = iter([full[:7], full[:11] + full[:1], full])
     monkeypatch.setattr(brain, "RECORDINGS", tmp_path)
     monkeypatch.setattr(httpx, "post", lambda *a, **k: httpx.Response(200, json={
         "choices": [{"message": {"content": json.dumps({"questions": next(replies)})}}]}))

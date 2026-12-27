@@ -44,7 +44,7 @@ def recorded_answers(questions: list[str]) -> dict:
 
 if __name__ == "__main__":
     network.load_env_file()
-    os.environ["BOTMATES_BRAIN"] = "live"
+    os.environ.update(BOTMATES_BRAIN="live", BOTMATES_RECORD="yes")
 
     for writer in (Writer, SecondWriter):
         while len(brain.load_recording(writer.name).get("written", [])) < SETS:

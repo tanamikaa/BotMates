@@ -1,95 +1,6 @@
 {
  "written": [
   {
-   "model": "qwen/qwen3.8-27b",
-   "questions": [
-    {
-     "text": "Ravi ate 2/3 of a pizza. His brother ate 1/6 of the pizza. What fraction of the pizza did they eat in total?",
-     "a": "2/3",
-     "op": "+",
-     "b": "1/6",
-     "answer": "5/6"
-    },
-    {
-     "text": "Anita has 5/6 of a bunch of roses. She gives 1/3 of the bunch to her friend. What fraction of the bunch is left?",
-     "a": "5/6",
-     "op": "-",
-     "b": "1/3",
-     "answer": "1/2"
-    },
-    {
-     "text": "Meera poured 3/4 litre of milk from a pot. She then poured 1/4 litre more. How much milk has she poured?",
-     "a": "3/4",
-     "op": "+",
-     "b": "1/4",
-     "answer": "1"
-    },
-    {
-     "text": "Suresh ran 4/5 of a track. His friend ran 1/5 of the same track. How much farther did Suresh run?",
-     "a": "4/5",
-     "op": "-",
-     "b": "1/5",
-     "answer": "3/5"
-    },
-    {
-     "text": "Lata bought 3/4 kg of sugar. She used 1/2 of that amount to make tea. How much sugar did she use?",
-     "a": "3/4",
-     "op": "*",
-     "b": "1/2",
-     "answer": "3/8"
-    },
-    {
-     "text": "Vikram painted 2/3 of a wall. His uncle painted 1/6 of the same wall. What fraction of the wall is painted?",
-     "a": "2/3",
-     "op": "+",
-     "b": "1/6",
-     "answer": "5/6"
-    },
-    {
-     "text": "Isha has 11/12 of a block of cheese. She cuts it into pieces of 1/4 each. How many pieces can she make?",
-     "a": "11/12",
-     "op": "/",
-     "b": "1/4",
-     "answer": "11/3"
-    },
-    {
-     "text": "Noor planted 3/4 of a garden. Her sister planted another 1/4. What fraction of the garden is planted?",
-     "a": "3/4",
-     "op": "+",
-     "b": "1/4",
-     "answer": "1"
-    },
-    {
-     "text": "Arjun traveled 5/6 of a road. He had 1/6 of the road left to reach his home. How much did he travel?",
-     "a": "5/6",
-     "op": "-",
-     "b": "1/6",
-     "answer": "2/3"
-    },
-    {
-     "text": "Pooja mixed 2/3 cup of flour and 1/3 cup of rice. What is the total amount of mixture she made?",
-     "a": "2/3",
-     "op": "+",
-     "b": "1/3",
-     "answer": "1"
-    },
-    {
-     "text": "Rahul has 9/10 of a chocolate bar. He shares it equally into 3/10 portions. How many portions are there?",
-     "a": "9/10",
-     "op": "/",
-     "b": "3/10",
-     "answer": "3"
-    },
-    {
-     "text": "Sana used 3/4 hour for math and 1/4 hour for science. What is the total study time she spent?",
-     "a": "3/4",
-     "op": "+",
-     "b": "1/4",
-     "answer": "1"
-    }
-   ]
-  },
-  {
    "model": "openai/gpt-oss-120b",
    "questions": [
     {
@@ -353,6 +264,95 @@
      "op": "+",
      "b": "1/3",
      "answer": "5/6"
+    }
+   ]
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "questions": [
+    {
+     "text": "Riya baked a cake using 1/3 cup of sugar and then added 1/4 cup of cocoa. How much total does she use?",
+     "a": "1/3",
+     "op": "+",
+     "b": "1/4",
+     "answer": "7/12"
+    },
+    {
+     "text": "Arun painted a wall with 5/6 litre of blue paint and later covered 1/8 litre with red. How much blue paint remains?",
+     "a": "5/6",
+     "op": "-",
+     "b": "1/8",
+     "answer": "19/24"
+    },
+    {
+     "text": "Neha used 2/3 of a 3/5 kg dough to shape buns. How much dough did she use?",
+     "a": "2/3",
+     "op": "*",
+     "b": "3/5",
+     "answer": "2/5"
+    },
+    {
+     "text": "The chef has 2/3 cup of batter and fills each pancake with 1/6 cup. How many pancakes can he make?",
+     "a": "2/3",
+     "op": "/",
+     "b": "1/6",
+     "answer": "4"
+    },
+    {
+     "text": "Lakshmi mixed 7/12 litre of milk with 1/3 litre of water for a drink. What is the total volume?",
+     "a": "7/12",
+     "op": "+",
+     "b": "1/3",
+     "answer": "11/12"
+    },
+    {
+     "text": "Vikram had 11/12 metre of yarn and used 1/4 metre to tie a basket. How much yarn is left?",
+     "a": "11/12",
+     "op": "-",
+     "b": "1/4",
+     "answer": "2/3"
+    },
+    {
+     "text": "Meena took 3/8 of a 2/5 litre mixture to test the flavor. How much mixture did she take?",
+     "a": "3/8",
+     "op": "*",
+     "b": "2/5",
+     "answer": "3/20"
+    },
+    {
+     "text": "A farmer fills each bag with 1/4 tonne of grain from a 3/4 tonne sack. How many bags can he fill?",
+     "a": "3/4",
+     "op": "/",
+     "b": "1/4",
+     "answer": "3"
+    },
+    {
+     "text": "Sanjay adds 2/5 litre of oil to 3/10 litre of vinegar for a salad dressing. What is the total volume?",
+     "a": "2/5",
+     "op": "+",
+     "b": "3/10",
+     "answer": "7/10"
+    },
+    {
+     "text": "Anita poured 9/10 litre of paint and later removed 2/5 litre for cleaning. How much paint stays in the bucket?",
+     "a": "9/10",
+     "op": "-",
+     "b": "2/5",
+     "answer": "1/2"
+    },
+    {
+     "text": "Rohit uses 4/9 of a 3/7 metre rope to tie a kite. How much rope did he use?",
+     "a": "4/9",
+     "op": "*",
+     "b": "3/7",
+     "answer": "4/21"
+    },
+    {
+     "text": "The baker has 8/12 kg of flour and portions it into 2/12 kg batches. How many batches can he make?",
+     "a": "8/12",
+     "op": "/",
+     "b": "2/12",
+     "answer": "4"
     }
    ]
   }

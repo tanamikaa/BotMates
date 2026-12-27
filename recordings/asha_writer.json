@@ -93,95 +93,6 @@
    "model": "openai/gpt-oss-120b",
    "questions": [
     {
-     "text": "Anita pours 1/3 cup milk and then adds 1/4 cup water. How much liquid is in the glass?",
-     "a": "1/3",
-     "op": "+",
-     "b": "1/4",
-     "answer": "7/12"
-    },
-    {
-     "text": "Rohan had 5/6 m of cloth and cut 1/3 m to make a tie. How much cloth remains?",
-     "a": "5/6",
-     "op": "-",
-     "b": "1/3",
-     "answer": "1/2"
-    },
-    {
-     "text": "Leela ate 2/5 of a 3/4 kg cake. How many kilograms did she eat?",
-     "a": "2/5",
-     "op": "*",
-     "b": "3/4",
-     "answer": "3/10"
-    },
-    {
-     "text": "The farmer spreads 3/4 bag of seeds, each field needs 1/8 bag. How many fields can he seed?",
-     "a": "3/4",
-     "op": "/",
-     "b": "1/8",
-     "answer": "6"
-    },
-    {
-     "text": "Maya mixes 2/9 litre juice with 1/3 litre soda. What is the total volume?",
-     "a": "2/9",
-     "op": "+",
-     "b": "1/3",
-     "answer": "5/9"
-    },
-    {
-     "text": "Arjun has a 7/8 m rope and uses 1/4 m to tie a kite. How much rope is left?",
-     "a": "7/8",
-     "op": "-",
-     "b": "1/4",
-     "answer": "5/8"
-    },
-    {
-     "text": "The painter covers 3/5 of a wall, each wall is 2/3 of the room. What fraction of the room is painted?",
-     "a": "3/5",
-     "op": "*",
-     "b": "2/3",
-     "answer": "2/5"
-    },
-    {
-     "text": "Chef prepares 5/6 kg batter, each pancake needs 1/6 kg. How many pancakes can he make?",
-     "a": "5/6",
-     "op": "/",
-     "b": "1/6",
-     "answer": "5"
-    },
-    {
-     "text": "Sonia pours 1/2 litre milk and then adds 1/12 litre cream. What is the total amount?",
-     "a": "1/2",
-     "op": "+",
-     "b": "1/12",
-     "answer": "7/12"
-    },
-    {
-     "text": "Vikram's garden hose is 11/12 m long and he uses 5/12 m to water plants. How much hose is unused?",
-     "a": "11/12",
-     "op": "-",
-     "b": "5/12",
-     "answer": "1/2"
-    },
-    {
-     "text": "Neha runs 2/3 of a 3/5 km track each lap. How many kilometres does she run in one lap?",
-     "a": "2/3",
-     "op": "*",
-     "b": "3/5",
-     "answer": "2/5"
-    },
-    {
-     "text": "The baker has 3/8 kg flour, each loaf requires 1/8 kg. How many loaves can he bake?",
-     "a": "3/8",
-     "op": "/",
-     "b": "1/8",
-     "answer": "3"
-    }
-   ]
-  },
-  {
-   "model": "openai/gpt-oss-120b",
-   "questions": [
-    {
      "text": "Anita baked a cake using 1/3 cup sugar and later added 1/4 cup cocoa. How much sweet mixture now?",
      "a": "1/3",
      "op": "+",
@@ -349,6 +260,95 @@
     },
     {
      "text": "A baker divides 3/4 kg dough into portions of 1/12 kg each. How many portions are obtained?",
+     "a": "3/4",
+     "op": "/",
+     "b": "1/12",
+     "answer": "9"
+    }
+   ]
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "questions": [
+    {
+     "text": "Arun planted 1/3 ha of wheat and later added 1/4 ha of barley. How much land is now cultivated?",
+     "a": "1/3",
+     "op": "+",
+     "b": "1/4",
+     "answer": "7/12"
+    },
+    {
+     "text": "Maya had 5/6 l of orange juice and poured out 1/3 l for a drink. How much juice remains?",
+     "a": "5/6",
+     "op": "-",
+     "b": "1/3",
+     "answer": "1/2"
+    },
+    {
+     "text": "Rohan ate 2/5 of a cake and his sister ate 3/8 of the same cake. What fraction of the cake was eaten together?",
+     "a": "2/5",
+     "op": "*",
+     "b": "3/8",
+     "answer": "3/20"
+    },
+    {
+     "text": "A farmer filled a bucket with 3/4 l of water and used 1/8 l for seedlings. How many such seedling portions can be taken?",
+     "a": "3/4",
+     "op": "/",
+     "b": "1/8",
+     "answer": "6"
+    },
+    {
+     "text": "Leela mixed 2/7 kg of red pigment with 3/14 kg of blue pigment. What total pigment weight did she obtain?",
+     "a": "2/7",
+     "op": "+",
+     "b": "3/14",
+     "answer": "1/2"
+    },
+    {
+     "text": "Vikram had 7/8 m of rope and cut off 1/4 m for a knot. How much rope is left?",
+     "a": "7/8",
+     "op": "-",
+     "b": "1/4",
+     "answer": "5/8"
+    },
+    {
+     "text": "Anita painted 3/5 of a wall with green and then 4/9 of the same wall with yellow. What fraction received both colors?",
+     "a": "3/5",
+     "op": "*",
+     "b": "4/9",
+     "answer": "4/15"
+    },
+    {
+     "text": "A chef prepared 2/3 l of broth and used 1/6 l for a soup. How many such soups can be made?",
+     "a": "2/3",
+     "op": "/",
+     "b": "1/6",
+     "answer": "4"
+    },
+    {
+     "text": "Neha added 1/2 l of milk to 5/12 l of tea. How much liquid is in the cup now?",
+     "a": "1/2",
+     "op": "+",
+     "b": "5/12",
+     "answer": "11/12"
+    },
+    {
+     "text": "Sanjay had 11/12 m of cloth and used 1/3 m to make a scarf. How much cloth remains?",
+     "a": "11/12",
+     "op": "-",
+     "b": "1/3",
+     "answer": "7/12"
+    },
+    {
+     "text": "A baker used 1/4 of a sack of flour and then 2/3 of the same sack for cookies. What fraction of the sack was used?",
+     "a": "1/4",
+     "op": "*",
+     "b": "2/3",
+     "answer": "1/6"
+    },
+    {
+     "text": "Riya filled a jar with 3/4 l of juice and poured out 1/12 l for a sip. How many such sips can be taken?",
      "a": "3/4",
      "op": "/",
      "b": "1/12",

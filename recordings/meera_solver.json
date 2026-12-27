@@ -339,6 +339,346 @@
    "model": "openai/gpt-oss-120b",
    "question": "Sanjay poured 2/3 litre of batter into molds each requiring 1/6 litre. How many molds can he fill?",
    "answer": "4"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Riya baked a cake using 2/5 kg of flour and added 1/4 kg of sugar. How much total weight of ingredients did she use?",
+   "answer": "13/20"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A farmer harvested 7/8 ha of wheat and gave 1/3 ha to a neighbor. How many hectares remain with the farmer?",
+   "answer": "13/24"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Neha painted 2/3 of a wall and then painted 3/5 of the same wall with a different colour. What fraction of the wall is painted with the second colour?",
+   "answer": "3/5"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A chef has 3/4 cup of milk and wants to pour it into glasses each holding 1/8 cup. How many full glasses can be filled?",
+   "answer": "6"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Arjun collected 1/2 litre of rainwater and later added 3/8 litre from a bucket. What is the total amount of water collected?",
+   "answer": "7/8"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Maya had 5/6 m of cloth and cut off 1/12 m for a patch. How much cloth is left?",
+   "answer": "3/4"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Rohit used 3/7 of a 2/9 kg batch of spices for a recipe. How much spice did he use?",
+   "answer": "2/21"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A baker prepares dough using 2/5 kg of flour and divides it into portions of 1/10 kg each. How many portions are obtained?",
+   "answer": "4"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Lina mixed 1/3 litre of juice with 5/12 litre of water. What total volume of the mixture results?",
+   "answer": "3/4"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A gardener planted 11/12 ha of garden and later removed 2/5 ha for a pathway. How many hectares remain planted?",
+   "answer": "31/60"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "During a science experiment, 4/9 of a solution was used, then 3/8 of the original amount was added later. What fraction of the original solution was added?",
+   "answer": "3/8"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A painter has 3/4 litre of paint and wants to fill cans each holding 1/12 litre. How many full cans can be filled?",
+   "answer": "9"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Anita baked a cake using 1/3 kg flour and added 1/4 kg cocoa. How much dry ingredient is used?",
+   "answer": "7/12"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "The school garden received 2/5 kg seeds and the teacher gave 3/8 kg to another class. How many kilograms were given away?",
+   "answer": "3/8"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Maya mixed 3/4 litre juice with 1/2 litre soda. What is the total volume?",
+   "answer": "5/4"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A farmer harvested 7/12 ton wheat and stored 1/6 ton in a silo. How much wheat is left in the field?",
+   "answer": "5/12"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Neha painted a wall using 2/7 of a bucket and later used 3/14 of another bucket. What fraction of a bucket did she use?",
+   "answer": "1/2"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "During practice, Arjun ran 3/5 of a lap and then 2/5 of the same lap again. What portion of the lap did he run total?",
+   "answer": "1"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "The bakery prepared dough using 4/9 kg flour and 2/9 kg sugar. How much of these ingredients combined?",
+   "answer": "2/3"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Leela cut 2/3 of a rope into pieces each 1/6 metre long. How many pieces did she obtain?",
+   "answer": "4"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Sanjay watered the garden with 3/10 of a bucket and then with 2/5 of the same bucket. What fraction of the bucket was used?",
+   "answer": "7/10"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "The art class mixed 1/2 litre blue paint with 1/3 litre yellow paint. How much paint is in the mixture?",
+   "answer": "5/6"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Riya ate 1/4 of a cake and her brother ate 1/3 of it. How much did they eat altogether?",
+   "answer": "7/12"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A jug has 5/6 litre of milk. Amma uses 1/2 litre for tea. How much milk is left?",
+   "answer": "1/3"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Kabir walks 2/5 km to school and then 3/10 km to the library. How far does he walk in total?",
+   "answer": "7/10"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "What is 2/3 of 3/4?",
+   "answer": "1/2"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A ribbon is 7/8 m long. A piece of 1/4 m is cut off. What length is left?",
+   "answer": "5/8"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "How many pieces of 1/8 m can be cut from a rope of 3/4 m?",
+   "answer": "6"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A farmer plants wheat on 3/7 of a field and rice on 2/7 of it. What part is planted altogether?",
+   "answer": "5/7"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A tank is 9/10 full. After watering plants, 2/5 of the tank is used. What part is left?",
+   "answer": "1/2"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Sana read 3/8 of a book on Monday and 1/4 of it on Tuesday. What part did she read in total?",
+   "answer": "5/8"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "What is 4/9 of 3/8?",
+   "answer": "1/6"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "How many cups of 1/6 litre can be filled from a bottle of 2/3 litre?",
+   "answer": "4"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A recipe needs 3/4 kg flour and 1/6 kg sugar. What do they weigh altogether?",
+   "answer": "11/12"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Dev had 11/12 m of wire and used 2/3 m. How much wire is left?",
+   "answer": "1/4"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "What is 5/6 of 2/5?",
+   "answer": "1/3"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "How many strips of 1/10 m can be cut from a paper roll of 4/5 m?",
+   "answer": "8"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Meena painted 2/9 of a wall and Tara painted 1/3 of it. How much is painted altogether?",
+   "answer": "5/9"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A bag has 5/8 kg of rice. Papa cooks 3/8 kg. How much rice is left?",
+   "answer": "1/4"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "What is 3/5 of 5/9?",
+   "answer": "1/3"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A lamp burns 1/5 litre of oil on Friday and 1/2 litre on Saturday. How much oil is burnt in total?",
+   "answer": "7/10"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "How many glasses of 1/4 litre can be filled from 5/2 litre of juice?",
+   "answer": "10"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A track is 7/10 km long. Imran has run 1/5 km. What distance is left?",
+   "answer": "1/2"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "What is 7/8 of 4/7?",
+   "answer": "1/2"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Lata bought 5/12 kg of grapes and 1/4 kg of cherries. How much fruit is that in total?",
+   "answer": "2/3"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A pipe is 8/9 m long. A plumber cuts off 1/3 m. What length is left?",
+   "answer": "5/9"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Arun planted 1/3 ha of wheat and later added 1/4 ha of barley. How much land is now cultivated?",
+   "answer": "7/12"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Maya had 5/6 l of orange juice and poured out 1/3 l for a drink. How much juice remains?",
+   "answer": "1/2"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Rohan ate 2/5 of a cake and his sister ate 3/8 of the same cake. What fraction of the cake was eaten together?",
+   "answer": "31/40"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A farmer filled a bucket with 3/4 l of water and used 1/8 l for seedlings. How many such seedling portions can be taken?",
+   "answer": "6"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Leela mixed 2/7 kg of red pigment with 3/14 kg of blue pigment. What total pigment weight did she obtain?",
+   "answer": "1/2"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Vikram had 7/8 m of rope and cut off 1/4 m for a knot. How much rope is left?",
+   "answer": "5/8"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Anita painted 3/5 of a wall with green and then 4/9 of the same wall with yellow. What fraction received both colors?",
+   "answer": "4/15"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A chef prepared 2/3 l of broth and used 1/6 l for a soup. How many such soups can be made?",
+   "answer": "4"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Neha added 1/2 l of milk to 5/12 l of tea. How much liquid is in the cup now?",
+   "answer": "11/12"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Sanjay had 11/12 m of cloth and used 1/3 m to make a scarf. How much cloth remains?",
+   "answer": "7/12"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A baker used 1/4 of a sack of flour and then 2/3 of the same sack for cookies. What fraction of the sack was used?",
+   "answer": "11/12"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Riya filled a jar with 3/4 l of juice and poured out 1/12 l for a sip. How many such sips can be taken?",
+   "answer": "9"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Riya baked a cake using 1/3 cup of sugar and then added 1/4 cup of cocoa. How much total does she use?",
+   "answer": "7/12"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Neha used 2/3 of a 3/5 kg dough to shape buns. How much dough did she use?",
+   "answer": "2/5"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "The chef has 2/3 cup of batter and fills each pancake with 1/6 cup. How many pancakes can he make?",
+   "answer": "4"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Lakshmi mixed 7/12 litre of milk with 1/3 litre of water for a drink. What is the total volume?",
+   "answer": "11/12"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Vikram had 11/12 metre of yarn and used 1/4 metre to tie a basket. How much yarn is left?",
+   "answer": "2/3"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Meena took 3/8 of a 2/5 litre mixture to test the flavor. How much mixture did she take?",
+   "answer": "3/20"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "A farmer fills each bag with 1/4 tonne of grain from a 3/4 tonne sack. How many bags can he fill?",
+   "answer": "3"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Sanjay adds 2/5 litre of oil to 3/10 litre of vinegar for a salad dressing. What is the total volume?",
+   "answer": "7/10"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Anita poured 9/10 litre of paint and later removed 2/5 litre for cleaning. How much paint stays in the bucket?",
+   "answer": "1/2"
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "question": "Rohit uses 4/9 of a 3/7 metre rope to tie a kite. How much rope did he use?",
+   "answer": "4/21"
   }
  ]
 }
