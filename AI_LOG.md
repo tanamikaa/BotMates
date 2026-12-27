@@ -6,7 +6,7 @@ Working notes. The short version is in ONE_PAGER.md.
 
 - **Claude:** research, the plan, the code, the tests and first drafts of these documents.
 - **Gemini:** a second plan, and a review of the final design.
-- **Inside the project:** gpt-oss-120b (first writer and solver) and qwen3.8-27b (second writer), through Groq's free plan.
+- **Inside the project:** gpt-oss-120b for the writers and the solver, through Groq's free plan.
 
 ## What it got wrong or missed, and what changed
 
@@ -25,7 +25,8 @@ Working notes. The short version is in ONE_PAGER.md.
 | gpt-oss-120b | Wrote bare sums ("Calculate 3/4 + 1/6") although we asked for word problems. The code check passed them because the maths was right | Reading its first replies | Prompt now gives an example and says what not to write |
 | gpt-oss-120b | Used the wrong operation for its own story 10 times in 4 sets, mostly multiplying where the story adds. Example: "3/7 litre of blue paint mixed with 2/9 litre of white paint", answer 2/21. The code check passed them | The solver agent disagreed, and we read each case | Clearer prompt, and the Lead now hires another writer when the solver disagrees. Before this it gave up |
 | gpt-oss-120b | Sometimes returned 7 questions when asked for 12 | A test call | The agent counts the reply and asks again |
-| gpt-oss-20b | Broken JSON, then 3 wrong answers out of 12 | A test call, caught by our checker | Replaced with qwen3.8-27b |
+| gpt-oss-20b | Tried for the second writer. Got 9, 10 and 3 of 12 right in three test sets | Our checker | Not used. The second writer uses gpt-oss-120b too |
+| Claude | Picked qwen3.8-27b for the second writer without checking its limit. The free plan allows it 1,000 output tokens a minute, and one set needs about 1,100 | The recording kept failing | Not used |
 | gpt-oss-120b | 1 of 12 questions failed the check in the first full live run | Caught by the hub during the run | None needed. The question was dropped |
 | Claude | Attack agents would have used live AI and spent the free limit | Reading the code before the first live run | They always use fixed rules now |
 

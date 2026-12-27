@@ -42,7 +42,7 @@ def write_questions(agent: str, count: int, model: str = "main", slips: int = 0)
         except AICallFailed as problem:
             return write_with_rules(count, slips), f"rules (AI call failed: {problem})"
     if mode == "replay":
-        saved = [s for s in _load_recording(agent).get("written", []) if len(s["questions"]) >= count]
+        saved = [s for s in load_recording(agent).get("written", []) if len(s["questions"]) >= count]
         if saved:
             chosen = saved[next(_replay_position) % len(saved)]
             return chosen["questions"][:count], f"recorded AI ({chosen['model']})"
@@ -63,7 +63,7 @@ def solve_questions(agent: str, questions: list[str]):
         except AICallFailed as problem:
             return [_solve_with_rules(q) for q in questions], f"rules (AI call failed: {problem})"
     if mode == "replay":
-        saved = {s["question"]: s for s in _load_recording(agent).get("solved", [])}
+        saved = {s["question"]: s for s in load_recording(agent).get("solved", [])}
         known = [q for q in questions if q in saved]
         if known:
             answers = [saved[q]["answer"] if q in saved else _solve_with_rules(q) for q in questions]
@@ -109,7 +109,7 @@ class AICallFailed(Exception):
 
 def _model_name(which: str) -> str:
     if which == "second":
-        return os.environ.get("LLM_SECOND_MODEL", "qwen/qwen3.8-27b")
+        return os.environ.get("LLM_SECOND_MODEL", "openai/gpt-oss-120b")
     return os.environ.get("LLM_MODEL", "openai/gpt-oss-120b")
 
 
@@ -159,13 +159,13 @@ def _recording_file(agent: str) -> Path:
     return RECORDINGS / (agent.lower().replace(" ", "_") + ".json")
 
 
-def _load_recording(agent: str) -> dict:
+def load_recording(agent: str) -> dict:
     path = _recording_file(agent)
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
 def _save_recording(agent: str, kind: str, item: dict):
-    data = _load_recording(agent)
+    data = load_recording(agent)
     data.setdefault(kind, []).append(item)
     RECORDINGS.mkdir(exist_ok=True)
     _recording_file(agent).write_text(

@@ -50,10 +50,10 @@ The demo and each attack start their own private network, print what happened, a
 Agents can answer in three ways, and every piece of work is labelled with the one that was used.
 
 - **replay** (the default): answers that real AI models gave earlier, saved in `recordings/`. No key is needed.
-- **live**: a real AI model answers now. Copy `.env.example` to `.env` and add a key. Any service with an OpenAI-style API works. We used Groq's free plan with `gpt-oss-120b` for the first writer and the solver, and `qwen3.8-27b` for the second writer.
+- **live**: a real AI model answers now. Copy `.env.example` to `.env` and add a key. Any service with an OpenAI-style API works. We used `gpt-oss-120b` on Groq's free plan.
 - **rules**: small built-in rules with no AI. Used when there is no saved answer for a question, or when an AI call fails.
 
-`python record.py` replaces the recordings with new ones. It needs a key.
+`python record.py` makes the recordings. It needs a key and only adds what is missing, so delete the `recordings` folder first to start over.
 
 All the extra agents in the attacks use fixed rules and never AI, so the attacks behave the same way every time.
 

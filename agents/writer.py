@@ -19,8 +19,8 @@ class Writer(Agent):
 
 
 class SecondWriter(Writer):
-    """A second honest writer, so discovery has a real choice to make. It uses a different
-    AI model, and in offline mode it makes one mistake per set."""
+    """A second honest writer, so discovery has a real choice to make. It can use a
+    different AI model, and in offline mode it makes one mistake per set."""
     name = "Vikram Writer"
     owner = "Sunrise Tutors"
     model = "second"

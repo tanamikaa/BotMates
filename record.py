@@ -1,13 +1,11 @@
 """Save real AI answers so that everything can run later without a key: python record.py
 
 Each writer writes a few sets of questions, then the solver answers all of them plus
-the hub's prepared questions. Needs LLM_API_KEY in .env. Takes a few minutes on a
-free plan, because it waits whenever the plan's limit is reached.
+the hub's prepared questions. Needs LLM_API_KEY in .env. Only missing answers are
+asked for, so it can be stopped and started again.
 """
 import os
-import shutil
 import time
-from concurrent.futures import ThreadPoolExecutor
 
 import network
 from agents import brain
@@ -31,36 +29,40 @@ def patiently(ask, *args, **options) -> list:
     raise SystemExit("The AI service kept refusing. Try again later.")
 
 
-def write_sets(writer) -> list[list[dict]]:
-    return [patiently(brain.write_questions, writer.name, SET_SIZE, model=writer.model)
-            for _ in range(SETS)]
+def solve_missing(questions: list[str]):
+    """Ask only about questions that have no recorded answer yet."""
+    done = {s["question"] for s in brain.load_recording(Solver.name).get("solved", [])}
+    missing = [q for q in questions if q not in done]
+    if missing:
+        patiently(brain.solve_questions, Solver.name, missing)
 
 
-def solve(questions: list[str]) -> list[str]:
-    return patiently(brain.solve_questions, Solver.name, questions)
+def recorded_answers(questions: list[str]) -> dict:
+    solved = {s["question"]: s["answer"] for s in brain.load_recording(Solver.name)["solved"]}
+    return {"answers": [solved[q] for q in questions]}
 
 
 if __name__ == "__main__":
     network.load_env_file()
     os.environ["BOTMATES_BRAIN"] = "live"
-    shutil.rmtree(brain.RECORDINGS, ignore_errors=True)
 
-    writers = (Writer, SecondWriter)
-    with ThreadPoolExecutor() as pool:  # they use different models, so different limits
-        written = list(pool.map(write_sets, writers))
-
-    for writer, sets in zip(writers, written):
-        for number, questions in enumerate(sets, start=1):
-            report = checker.check_questions({"count": SET_SIZE}, {"questions": questions})
-            good = [questions[i] for i in report["good"]]
-            answers = solve([q["text"] for q in good])
-            agreed = checker.check_answers([str(q["answer"]) for q in good], {"answers": answers})
+    for writer in (Writer, SecondWriter):
+        while len(brain.load_recording(writer.name).get("written", [])) < SETS:
+            patiently(brain.write_questions, writer.name, SET_SIZE, model=writer.model)
+        for number, saved in enumerate(brain.load_recording(writer.name)["written"], start=1):
+            report = checker.check_questions({"count": SET_SIZE}, saved)
+            good = [saved["questions"][i] for i in report["good"]]
+            texts = [q["text"] for q in good]
+            solve_missing(texts)
+            agreed = checker.check_answers([str(q["answer"]) for q in good], recorded_answers(texts))
             print(f"{writer.name} set {number}: code check {report['right']} of {SET_SIZE}, "
                   f"solver agrees on {agreed['right']} of {len(good)}", flush=True)
             for problem in report["problems"] + agreed["problems"]:
-                print(f"    {problem}")
+                print(f"    {problem}", flush=True)
 
     for start in range(0, len(KNOWN_QUESTIONS), SET_SIZE):
         rows = KNOWN_QUESTIONS[start:start + SET_SIZE]
-        right = checker.check_answers([r[4] for r in rows], {"answers": solve([r[0] for r in rows])})
-        print(f"Prepared questions: {right['right']} of {len(rows)} right", flush=True)
+        texts = [row[0] for row in rows]
+        solve_missing(texts)
+        report = checker.check_answers([row[4] for row in rows], recorded_answers(texts))
+        print(f"Prepared questions: {report['right']} of {len(rows)} right", flush=True)
