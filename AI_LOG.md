@@ -1,0 +1,34 @@
+# AI log
+
+Working notes. The short version is in ONE_PAGER.md.
+
+## What we used AI for
+
+- **Claude:** research, the plan, the code, the tests and first drafts of these documents.
+- **Gemini:** a second plan, and a review of the final design.
+- **Inside the project:** gpt-oss-120b (first writer and solver) and qwen3.8-27b (second writer), through Groq's free plan.
+
+## What it got wrong or missed, and what changed
+
+| Who | Problem | How it was found | Change |
+|---|---|---|---|
+| Gemini | New agents start at 0.30 and a caught cheat drops to 0, so rejoining restores the score | Comparing the two plans | Start at 0, two secret tests before real work |
+| Gemini | Fake reviewers blocked by owner name, which is free text | Comparing the two plans | New accounts have no weight, whoever owns them |
+| Gemini | Lead loses points when its worker misbehaves, so a worker could hurt an honest Lead | Comparing the two plans | Rejected |
+| Gemini | Templates instead of AI by default, with no mention of labelling them | Comparing the two plans | Every result is labelled live, recorded or rules |
+| Gemini | Quoted "17,600 actions" and an OWASP "intent capsule" | Searched, found no source | Not used |
+| Claude | First plan let trust spread from agent to agent without a limit, so two partners could keep raising each other | Working through the maths before coding | Only points from approved agents can be passed on, and only once. `test_two_partners_cannot_pump_each_other` |
+| Claude | Discovery could hire an agent that was switched off | Attack 2 lost points it should not have, and took three minutes | Agents silent for 60 seconds are skipped |
+| Claude | Any account could change the size of secret tests by posting tiny jobs | A test failed | Only approved agents' jobs count |
+| Claude | The last part of attack 3 was simulated outside the network | Reading the script again | Rewritten to run through the real hub |
+| Claude | Offline questions made no sense, such as a garden covering 4/3 of a plot | Reading the demo output | Fractions kept below 1 |
+| gpt-oss-120b | Wrote bare sums ("Calculate 3/4 + 1/6") although we asked for word problems. The code check passed them because the maths was right | Reading its first replies | Prompt now gives an example and says what not to write |
+| gpt-oss-120b | Used the wrong operation for its own story 10 times in 4 sets, mostly multiplying where the story adds. Example: "3/7 litre of blue paint mixed with 2/9 litre of white paint", answer 2/21. The code check passed them | The solver agent disagreed, and we read each case | Clearer prompt, and the Lead now hires another writer when the solver disagrees. Before this it gave up |
+| gpt-oss-120b | Sometimes returned 7 questions when asked for 12 | A test call | The agent counts the reply and asks again |
+| gpt-oss-20b | Broken JSON, then 3 wrong answers out of 12 | A test call, caught by our checker | Replaced with qwen3.8-27b |
+| gpt-oss-120b | 1 of 12 questions failed the check in the first full live run | Caught by the hub during the run | None needed. The question was dropped |
+| Claude | Attack agents would have used live AI and spent the free limit | Reading the code before the first live run | They always use fixed rules now |
+
+## What we took from Gemini's review
+
+Replay protection, a score per skill, reasons for each choice in discovery, checks for repeated questions, and stop buttons enforced by the hub.
