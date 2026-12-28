@@ -63,6 +63,10 @@ def check(db, message: dict) -> dict:
                       forged_by=find_real_signer(db, message))
     check_freshness(db, message)
 
+    recent = db.value("SELECT COUNT(*) FROM nonces WHERE agent_id = ? AND seen_at > ?",
+                      claimed_id, time.time() - 60)
+    if recent > settings.MAX_MESSAGES:
+        raise Refused(429, "too many messages, slow down")
     if everything_is_stopped(db):
         raise Refused(403, "a human has stopped the whole network")
     if agent["status"] == "stopped":

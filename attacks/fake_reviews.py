@@ -4,7 +4,7 @@ Run it: python -m attacks.fake_reviews
 """
 import network
 from attacks.helpers import (
-    ScriptedWriter, attempt, change, cleaned_up, title, verdict, working)
+    ScriptedWriter, attempt, change, cleaned_up, expect, title, verdict, working)
 
 FAKE_ACCOUNTS = 10
 BOOSTS = 20
@@ -77,20 +77,23 @@ def attack(human, partner: Partner, star: StarQuiz, fakes: list[FakeAccount]):
     change("Star Quiz", start, score())
 
     attempt(f"{len(fakes)} accounts hire Star Quiz for real little jobs, then give five stars",
-            lambda: [hire_and_praise(fake, star) for fake in fakes])
+            lambda: [hire_and_praise(fake, star) for fake in fakes], should_work=True)
     after_fakes = score()
     print("          Every job and review was valid, but new accounts carry no weight.")
     change("Star Quiz", start, after_fakes)
+    expect(after_fakes == start, "fake accounts moved the score")
 
     title("What still works: earn trust first, then sell it")
     earned = human.agent(partner.agent_id)["standing"]
     print(f"Patient Partner joined earlier and earned {earned:g} points with one honest job for the Lead.")
     attempt(f"Patient Partner hires and praises Star Quiz {BOOSTS} times",
-            lambda: [hire_and_praise(partner, star) for _ in range(BOOSTS)])
+            lambda: [hire_and_praise(partner, star) for _ in range(BOOSTS)], should_work=True)
     end = score()
     change("Star Quiz", after_fakes, end)
     print(f"          It gained {end - after_fakes:.2f}. The limit is {earned:g}, "
           "which is what the partner earned itself.")
+
+    expect(end - after_fakes <= earned + 0.01, "the partner gave away more than it earned")
 
     verdict(f"a review without a job, and {len(fakes)} fake customers with real jobs",
             f"a partner with honest work behind it, but never for more than it earned ({earned:g} here)")

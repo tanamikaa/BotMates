@@ -1,4 +1,9 @@
-"""Three agents make one quiz together: python demo.py"""
+"""Three agents make one quiz together: python demo.py
+
+Exits with 1 if no quiz was published, so an automatic check can rely on it.
+"""
+import sys
+
 import network
 
 
@@ -31,9 +36,9 @@ if __name__ == "__main__":
                     print(f"  {'':<14} dropped {problem}")
 
         if job["state"] != "done":
-            print(f"\nNo quiz was published. The request is now: {job['state']}")
-        else:
-            quiz = human.overview()["quiz"]
-            print(f"\n{quiz['title']}  {quiz['note']}")
-            for number, question in enumerate(quiz["questions"], start=1):
-                print(f"  {number:>2}. {question['text']}  [{question['answer']}]")
+            sys.exit(f"\nNo quiz was published. The request is now: {job['state']}")
+
+        quiz = human.overview()["quiz"]
+        print(f"\n{quiz['title']}  {quiz['note']}")
+        for number, question in enumerate(quiz["questions"], start=1):
+            print(f"  {number:>2}. {question['text']}  [{question['answer']}]")

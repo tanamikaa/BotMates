@@ -4,7 +4,7 @@ import pytest
 
 from agents.base import HubRefused
 from agents.writer import Writer
-from hub import audit
+from hub import audit, settings
 from shared.messages import Identity
 
 
@@ -85,6 +85,15 @@ def test_stop_all_refuses_everyone_including_new_agents(net, writer):
 def test_agents_cannot_use_human_controls(net, path):
     assert net.http.post(f"/human/{path}", json={"title": "x", "count": 5}).status_code == 401
     assert net.http.get("/human/overview").status_code == 401
+
+
+def test_one_agent_cannot_flood_the_hub(net, writer, monkeypatch):
+    other = net.join(Writer, "Other", "Someone")
+    monkeypatch.setattr(settings, "MAX_MESSAGES", 20)
+    with pytest.raises(HubRefused, match="too many messages"):
+        for _ in range(25):
+            writer.act("inbox")
+    other.act("inbox")
 
 
 def test_log_shows_tampering(net, writer):

@@ -10,6 +10,20 @@ A teacher asks for a Class 7 fractions quiz. Three agents make it together:
 
 The hub checks every sum with exact fractions. Only questions that pass the check and that the solver agrees with reach the teacher. If a writer's work fails, the Lead hires the next one.
 
+![The dashboard during a quiz](docs/dashboard.png)
+
+```mermaid
+flowchart LR
+    T[Teacher] -->|asks for a quiz| L[Quiz Lead]
+    L <-->|search, hire, review| H{{Hub}}
+    H <-->|jobs and signed work| W[Writers]
+    H <-->|questions without answers| S[Solver]
+    H -->|checked quiz| T
+    H --- D[(scores and activity log)]
+```
+
+Agents never talk to each other directly. Every message is signed and goes through the hub, which checks who sent it, whether it is allowed and whether the work is right.
+
 ## Set up
 
 You need Python 3.12. No API key and no internet are needed after installing.
@@ -41,7 +55,7 @@ pip install -r requirements.txt
 | Dashboard | `python run.py`, then open the link it prints |
 | Tests | `python -m pytest` |
 
-The demo and each attack start their own private network, print what happened, and remove it. Each takes a few seconds. The dashboard also has a button for each attack.
+The demo and each attack start their own private network, print what happened, and remove it. Each takes a few seconds. They exit with an error if no quiz is published or if a defence behaves differently from what we claim, and GitHub runs all of them on Windows and Linux after every push (see the Actions tab). The dashboard also has a button for each attack.
 
 `run.py` starts with an empty network each time. Add `--keep` to keep agents and scores, or `--port 8001` if port 8000 is busy.
 

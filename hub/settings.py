@@ -33,6 +33,7 @@ ONLINE_SECONDS = 60   # an agent silent for longer than this is treated as switc
 
 # Messages
 MESSAGE_LIFETIME = 60  # seconds before a signed message is too old
+MAX_MESSAGES = 900     # per agent per minute, honest agents need about 300
 
 # Quiz rules
 USUAL_COUNT = 12

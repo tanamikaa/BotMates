@@ -18,5 +18,7 @@ if __name__ == "__main__":
 
     agent = TEAM[options.role](options.hub, Identity.load_or_create(options.keys / f"{options.role}.key"))
     agent.register()
+    # Tells network.py that this very process has joined. The ID is public.
+    (options.keys / f"{options.role}.joined").write_text(agent.agent_id)
     print(f"[{agent.name}] joined as {agent.agent_id}", flush=True)
     agent.run_forever()

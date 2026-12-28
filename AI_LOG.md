@@ -30,6 +30,9 @@ Working notes. The short version is in ONE_PAGER.md.
 | Claude | Picked qwen3.8-27b for the second writer without checking its limit. The free plan allows it 1,000 output tokens a minute, and one set needs about 1,100 | The recording kept failing | Not used |
 | gpt-oss-120b | 1 of 12 questions failed the check in the first full live run | Caught by the hub during the run | None needed. The question was dropped |
 | Claude | Attack agents would have used live AI and spent the free limit | Reading the code before the first live run | They always use fixed rules now |
+| Claude | `demo.py` reported success even when no quiz was published | An AI review of our files | It now exits with an error, and so do the attacks if a defence fails |
+| Claude | With `--keep`, startup counted agents from last time as if they had just joined | The same review | It waits for each launched agent itself. Tested by restarting with `--keep` |
+| AI reviewer | Said the hub, agents, attacks and tests were missing | It was given only four files and a different repo | Nothing to fix. They are in this repo |
 
 ## What we took from Gemini's review
 

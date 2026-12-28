@@ -9,7 +9,7 @@ from pathlib import Path
 from fastapi import Body, Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 
-from hub import audit, discovery, gate, human, jobs, registration, trust
+from hub import audit, discovery, gate, human, jobs, registration, settings, trust
 from hub.db import Database
 from hub.errors import Refused
 
@@ -34,12 +34,14 @@ def create_app(db: Database, human_token: str) -> FastAPI:
     def refuse(refusal: Refused, actor: str, action: str):
         """Undo anything half-done, then write down what was refused and why."""
         db.rollback()
+        penalty = {}
         if refusal.forged_by:
+            penalty = {"points": settings.FORGERY}
             trust.punish_forgery(db, refusal.forged_by, actor)
             actor = f"{refusal.forged_by} pretending to be {actor}"
         elif refusal.status == 401:
             actor = f"unknown sender using the name {actor}"
-        audit.record(db, actor[:120], action[:40], "refused", refusal.reason)
+        audit.record(db, actor[:120], action[:40], "refused", refusal.reason, **penalty)
         db.commit()
         return JSONResponse({"error": refusal.reason}, refusal.status)
 

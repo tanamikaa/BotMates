@@ -1,5 +1,6 @@
 """Helpers shared by the three attacks: printing results and running bad agents."""
 import contextlib
+import sys
 import threading
 
 from agents import brain
@@ -20,14 +21,24 @@ def title(text: str):
     print(f"\n{text}\n{'-' * len(text)}")
 
 
-def attempt(what: str, action):
-    """Try something as the bad agent and print how the network answered."""
+def attempt(what: str, action, should_work: bool = False):
+    """Try something as the bad agent and print how the network answered.
+    Ends the script with an error if the answer is not the one we claim."""
     print(f"\nTried:    {what}")
     try:
         action()
+        worked = True
         print("Network:  accepted")
     except HubRefused as refusal:
+        worked = False
         print(f"Network:  refused, {refusal.reason}")
+    expect(worked == should_work, "the network gave a different answer than we claim")
+
+
+def expect(true: bool, otherwise: str):
+    """Exit with 1 when a defence doesn't behave as described, so a check can't miss it."""
+    if not true:
+        sys.exit(f"UNEXPECTED: {otherwise}")
 
 
 def change(who: str, before: float, after: float):

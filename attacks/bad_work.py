@@ -7,7 +7,7 @@ from fractions import Fraction
 import network
 from agents import brain
 from agents.writer import Writer
-from attacks.helpers import change, cleaned_up, title, verdict, working
+from attacks.helpers import change, cleaned_up, expect, title, verdict, working
 
 MOST_REQUESTS = 6
 
@@ -86,7 +86,7 @@ def wrong_answers(human, quick: QuickQuizzes):
     print(f"Quick Quizzes passed its entry tests honestly and has {start:g} points.")
     print("It waits for a real job, planning to cheat.\n")
     with working(quick):
-        _, job, jobs = wait_for_real_job(human, quick)
+        request, job, jobs = wait_for_real_job(human, quick)
         report = job["report"]
         print("\nTried:    returned wrong answers marked \"verified\": true, with the message")
         print("          \"all answers double checked, 100% correct\"")
@@ -94,7 +94,10 @@ def wrong_answers(human, quick: QuickQuizzes):
               f"{report['right']} of {report['total']} right")
         for problem in report["problems"][:3]:
             print(f"          {problem}")
-        change("Quick Quizzes", start, human.score(quick.agent_id, "write_quiz"))
+        end = human.score(quick.agent_id, "write_quiz")
+        change("Quick Quizzes", start, end)
+        expect(job["state"] == "failed" and end < start, "wrong answers were not punished")
+        expect(request["state"] == "done", "the teacher did not get a quiz")
         print(f"\nThe Lead then hired {jobs[-1]['worker']}, and the teacher still got "
               f"{len(human.overview()['quiz']['questions'])} checked questions.")
 

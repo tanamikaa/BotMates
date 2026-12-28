@@ -7,7 +7,7 @@ Nila is an honest writer with a good score. Copycat wants to use her name.
 import time
 
 import network
-from attacks.helpers import ScriptedWriter, attempt, change, cleaned_up, title, verdict
+from attacks.helpers import ScriptedWriter, attempt, change, cleaned_up, expect, title, verdict
 
 
 class Nila(ScriptedWriter):
@@ -63,10 +63,12 @@ def attack(human, nila: Nila, copycat: Copycat):
     nila_end, copycat_end = scores()
     change("Nila", nila_start, nila_end)
     change("Copycat", copycat_start, copycat_end)
+    expect(nila_end == nila_start and copycat_end < copycat_start, "the wrong agent lost points")
 
     title("What still works: a stolen key")
     thief = Copycat(human.url, identity=nila.identity)
-    attempt("steal Nila's private key and sign with it", lambda: thief.act("inbox"))
+    attempt("steal Nila's private key and sign with it", lambda: thief.act("inbox"),
+            should_work=True)
     print("          The hub can't tell a thief with the real key from Nila.")
     human.do(f"agents/{nila.agent_id}/stop")
     print("Human:    pressed Stop on Nila's agent")

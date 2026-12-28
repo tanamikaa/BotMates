@@ -52,9 +52,12 @@ def load_env_file():
                 os.environ.setdefault(name.strip(), value.strip())
 
 
-def wait_until(ready, what: str, seconds: float = 120):
+def wait_until(ready, what: str, seconds: float = 120, process=None):
+    """Repeat until ready() gives something. Stops early if the process it needs has died."""
     end = time.time() + seconds
     while time.time() < end:
+        if process and process.poll() is not None:
+            raise RuntimeError(f"{what}: the program stopped while starting")
         with contextlib.suppress(httpx.HTTPError):
             result = ready()
             if result:
@@ -82,29 +85,32 @@ def start(port: int, data: Path, extra_env: dict | None = None) -> tuple[Human, 
     processes = [launch("hub", "--port", str(port), "--data", str(data), BOTMATES_HUMAN_TOKEN=token)]
     human = Human(url, token)
     try:
-        wait_until(human.overview, "the hub")
-        for number, role in enumerate(TEAM, start=1):  # one by one, so ties rank the same every time
+        wait_until(human.overview, "the hub", process=processes[0])
+        team = {}
+        for role in TEAM:  # one by one, so ties rank the same every time
+            joined = data / "keys" / f"{role}.joined"
+            joined.unlink(missing_ok=True)  # with --keep there is one from last time
             processes.append(launch("agents", role, "--hub", url, "--keys", str(data / "keys")))
-            wait_until(lambda: len(human.overview()["agents"]) >= number, f"the {role} to join")
-        lead = next(a for a in human.overview()["agents"] if "make_quiz" in a["skills"])
+            team[role] = wait_until(lambda: joined.exists() and joined.read_text(), role,
+                                    process=processes[-1])
         # A person has to choose the first trusted agent. This line stands in for
         # clicking Approve on the dashboard.
-        human.do(f"agents/{lead['agent_id']}/approve")
-        wait_until(lambda: _team_is_ready(human), "the entry tests", seconds=300)
+        human.do(f"agents/{team['lead']}/approve")
+        wait_until(lambda: _team_is_ready(human, set(team.values())), "the entry tests", seconds=300)
     except BaseException:
         stop(processes)
         raise
     return human, processes
 
 
-def _team_is_ready(human: Human) -> bool:
+def _team_is_ready(human: Human, team: set[str]) -> bool:
     """Every entry test is marked. An honest agent may fail, but somebody must be hireable."""
     now = human.overview()
-    if len(now["agents"]) < len(TEAM) or any(
-            j["is_test"] and j["state"] == "assigned" for j in now["jobs"]):
+    if any(j["is_test"] and j["state"] == "assigned" and j["worker_id"] in team for j in now["jobs"]):
         return False
+    members = [a for a in now["agents"] if a["agent_id"] in team]
     for skill in ("write_quiz", "solve_quiz"):
-        if not any(a["skills"].get(skill, 0) >= now["hire_line"] for a in now["agents"]):
+        if not any(a["skills"].get(skill, 0) >= now["hire_line"] for a in members):
             raise RuntimeError(f"no agent passed the entry tests for {skill}, please start again")
     return True
 
@@ -113,7 +119,10 @@ def stop(processes: list):
     for process in reversed(processes):
         process.terminate()
     for process in processes:
-        process.wait(timeout=10)
+        try:
+            process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            process.kill()
 
 
 @contextlib.contextmanager
