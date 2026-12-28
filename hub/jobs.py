@@ -162,6 +162,24 @@ def review(db, agent: dict, body: dict) -> dict:
     return {"counted": round(counted, 2)}
 
 
+def _drop_unclear(db, agent: dict, agreed: list[dict]) -> list[dict]:
+    """Leave out questions whose story doesn't fit the sum, even if the solver agreed.
+    Nobody loses points, because this is a rule about wording and not a proof."""
+    written = {}
+    for job in db.all("SELECT result, report FROM jobs WHERE requester_id = ? "
+                      "AND skill = 'write_quiz' AND state = 'passed'", agent["agent_id"]):
+        questions = json.loads(job["result"])["questions"]
+        written.update({questions[i]["text"]: questions[i] for i in json.loads(job["report"])["good"]})
+    clear = []
+    for question in agreed:
+        if checker.story_fits_product(written[question["text"]]):
+            clear.append(question)
+        else:
+            audit.record(db, "hub", "check_story", "dropped",
+                         f"the story doesn't fit the sum: {question['text']}")
+    return clear
+
+
 def publish(db, agent: dict, body: dict) -> dict:
     """Hand the quiz to the human. The hub builds it from checked work, so the
     publishing agent can't change a question on the way."""
@@ -176,6 +194,9 @@ def publish(db, agent: dict, body: dict) -> dict:
 
     texts, answers = json.loads(solved["spec"])["questions"], json.loads(solved["answer_key"])
     agreed = [{"text": texts[i], "answer": answers[i]} for i in json.loads(solved["report"])["good"]]
+    agreed = _drop_unclear(db, agent, agreed)
+    if not agreed:
+        raise Refused(409, "no question has a story that fits its sum")
     spec = json.loads(request["spec"])
     questions = agreed[:spec["count"]]
     note = "" if len(questions) == spec["count"] else \

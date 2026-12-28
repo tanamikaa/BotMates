@@ -2,7 +2,7 @@
 
 **The task.** A teacher asks for a Class 7 fractions quiz. A Lead agent finds a writer and a solver by itself. The writer makes the questions and answer key, and the solver answers them without seeing the key. The writers and the solver use AI models. We chose maths because code can check it exactly.
 
-**Why it needs a team.** We recorded 96 questions from the AI writers. The code check caught 3 of them. The solver then disagreed on 10 more, and in all 10 the answer key did not fit the story. One asked how much cake was eaten if Rohan ate 2/5 and his sister 3/8, but the key multiplied the two. Code passed it because the multiplication was right. If the solver disagrees with too many questions, the Lead hires another writer.
+**Why it needs a team.** We recorded 96 questions from the AI writers. The code check caught 3 of them. The solver then disagreed on 10 more, and in all 10 the answer key did not fit the story. One asked how much cake was eaten if Rohan ate 2/5 and his sister 3/8, but the key multiplied the two. Code passed it because the multiplication was right. In 2 more, writer and solver made the same mistake, so the hub now also drops multiplication stories that don't take a part of an amount. If the solver disagrees with too many questions, the Lead hires another writer.
 
 ## Design
 

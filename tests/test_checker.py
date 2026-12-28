@@ -32,6 +32,17 @@ def test_bad_questions_are_caught(change, words):
     assert words in checker.find_problem({**GOOD, **change})
 
 
+@pytest.mark.parametrize("text, a, b, fits", [
+    ("Maya drank 2/5 of a 3/4 litre juice bottle. How much did she drink?", "2/5", "3/4", True),
+    ("Sanjay ate 2/5 of a 3/8 kg cake. How much did he eat?", "3/8", "2/5", True),
+    ("Kiran painted 3/7 of the wall, and the wall is 2/5 of the room. What part is that?", "3/7", "2/5", True),
+    ("Arun paints 3/10 of a wall using 2/3 of a paint bucket. How much paint does he use?", "3/10", "2/3", False),
+    ("Rohan ate 2/5 of a cake and his sister ate 3/8 of it. How much was eaten?", "2/5", "3/8", False),
+])
+def test_multiplication_stories_must_take_a_part_of_an_amount(text, a, b, fits):
+    assert checker.story_fits_product({"text": text, "a": a, "op": "*", "b": b}) is fits
+
+
 def test_repeats_and_missing_questions_count_as_wrong():
     swapped = {**GOOD, "a": "1/3", "b": "1/4"}
     report = checker.check_questions({"count": 4}, {"questions": [GOOD, swapped, "junk"]})
@@ -69,6 +80,7 @@ def test_offline_writer_and_solver_agree():
     for _ in range(50):
         questions = brain.write_with_rules(12)
         assert checker.check_questions({"count": 12}, {"questions": questions})["right"] == 12
+        assert all(checker.story_fits_product(q) for q in questions)
         assert [brain._solve_with_rules(q["text"]) for q in questions] == [q["answer"] for q in questions]
 
 

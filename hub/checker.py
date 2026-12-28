@@ -57,6 +57,19 @@ def find_problem(question) -> str | None:
     return None
 
 
+def story_fits_product(question) -> bool:
+    """A story that multiplies must take a part of the other amount, as in "2/5 of a
+    3/4 litre bottle" or "3/7 of the wall, which is 2/5 of the room". The solver can miss
+    this, because it may multiply two unrelated fractions just as the writer did.
+    Other operations are left to the solver."""
+    if question["op"] != "*":
+        return True
+    text = question["text"].lower()
+    a, b = (re.escape(str(question[k]).strip()) for k in ("a", "b"))
+    return any(re.search(rf"(?<![\d/]){part} of (?:(?:an?|the|his|her|their) |[^.?]* is )?{whole}(?![\d/])", text)
+               for part, whole in ((a, b), (b, a)))
+
+
 def _same_sum(question) -> tuple:
     a, b = read_number(question["a"]), read_number(question["b"])
     if question["op"] in "+*":

@@ -1,5 +1,7 @@
 import json
+import re
 import time
+from fractions import Fraction
 
 import httpx
 import pytest
@@ -118,6 +120,44 @@ def test_second_writer_is_hired_when_the_solver_disagrees(net, writer, solver):
     hired = [j["worker_id"] for j in net.db.all(
         "SELECT worker_id FROM jobs WHERE skill = 'write_quiz' AND is_test = 0 ORDER BY created_at")]
     assert hired == [writer.agent_id, rambler.agent_id, writer.agent_id]
+
+
+class Multiplier(Writer):
+    """Right sums, but stories that don't multiply, like one a real AI wrote."""
+    silly = 0
+
+    def do_job(self, job):
+        questions = brain.write_with_rules(job["spec"]["count"])
+        for n, q in enumerate(questions[:self.silly]):
+            q.update(a=f"1/{n + 2}", op="*", b="2/3", answer=str(Fraction(2, 3 * (n + 2))),
+                     text=f"Arun paints 1/{n + 2} of a wall using 2/3 of a bucket. How much paint is that?")
+        self.act("submit", job_id=job["job_id"], result={"questions": questions})
+
+
+class SameMistake(Solver):
+    def do_job(self, job):
+        answers = [str(Fraction(2, 3) * Fraction(re.search(r"1/\d+", q)[0])) if "Arun paints" in q
+                   else brain._solve_with_rules(q) for q in job["spec"]["questions"]]
+        self.act("submit", job_id=job["job_id"], result={"answers": answers})
+
+
+def test_a_silly_story_is_dropped_even_when_the_solver_agrees(net):
+    lead, writer, solver = net.lead(), net.join(Multiplier), net.join(SameMistake)
+    writer.silly = 1
+    with working(writer), working(solver):
+        assert ask(net, lead)["state"] == "done"
+    questions = json.loads(net.db.one("SELECT * FROM quizzes")["questions"])
+    assert len(questions) == 10
+    assert not any("Arun paints" in q["text"] for q in questions)
+    assert net.db.value("SELECT COUNT(*) FROM log WHERE action = 'check_story'") == 1
+
+
+def test_a_quiz_of_only_silly_stories_goes_to_a_person(net):
+    lead, writer, solver = net.lead(), net.join(Multiplier), net.join(SameMistake)
+    writer.silly = 20
+    with working(writer), working(solver):
+        assert ask(net, lead)["state"] == "needs_human"
+    assert net.db.one("SELECT * FROM quizzes") is None
 
 
 def test_a_secret_test_looks_exactly_like_a_real_job(net, writer, solver):

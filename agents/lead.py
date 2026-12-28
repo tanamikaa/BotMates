@@ -1,7 +1,7 @@
 """Leads a quiz from a teacher's request to a finished paper."""
 import time
 
-from agents.base import Agent
+from agents.base import Agent, HubRefused
 
 SPARE_QUESTIONS = 2  # a few may be dropped by the checks
 MOST_TRIES = 3   # workers per step
@@ -28,9 +28,13 @@ class Lead(Agent):
                 "solve_quiz", "I need someone to solve the quiz without seeing the answers",
                 from_job=written)
             if solved:
-                return self.act(
-                    "publish", job_id=request["job_id"], solve_job=solved,
-                    reason="questions passed the maths check and an independent solver agreed")
+                try:
+                    return self.act(
+                        "publish", job_id=request["job_id"], solve_job=solved,
+                        reason="questions passed the maths check and an independent solver agreed")
+                except HubRefused as refusal:
+                    if refusal.status != 409:  # 409 means nothing here is fit to publish
+                        raise
             used_writers.append(writer)
         self.act("give_up", job_id=request["job_id"],
                  reason="no questions passed both the maths check and a solver, a person should look")

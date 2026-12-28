@@ -8,7 +8,7 @@ A teacher asks for a Class 7 fractions quiz. Three agents make it together:
 2. **A writer** writes the questions and the answer key.
 3. **A solver** solves the questions without seeing the key.
 
-The hub checks every sum with exact fractions. Only questions that pass the check and that the solver agrees with reach the teacher. If a writer's work fails, the Lead hires the next one.
+The hub checks every sum with exact fractions. Only questions that pass the check and that the solver agrees with reach the teacher, and the hub drops a multiplication question if its story doesn't take a part of an amount. If a writer's work fails, the Lead hires the next one.
 
 ![The dashboard during a quiz](docs/dashboard.png)
 
@@ -79,7 +79,7 @@ All the extra agents in the attacks use fixed rules and never AI, so the attacks
 | `hub/gate.py` | checks each message: signature, age, replay, stopped, permission |
 | `hub/trust.py` | how scores change and how much each opinion counts |
 | `hub/discovery.py` | finds and ranks partners, and explains the choice |
-| `hub/checker.py` | checks the maths |
+| `hub/checker.py` | checks the maths, and the wording of multiplication stories |
 | `hub/secret_tests.py` | secret test tasks |
 | `hub/jobs.py` | a job from hiring to publishing |
 | `hub/human.py` | what people can do: stop, approve, test |

@@ -32,6 +32,7 @@ Working notes. The short version is in ONE_PAGER.md.
 | Claude | Attack agents would have used live AI and spent the free limit | Reading the code before the first live run | They always use fixed rules now |
 | Claude | `demo.py` reported success even when no quiz was published | An AI review of our files | It now exits with an error, and so do the attacks if a defence fails |
 | Claude | With `--keep`, startup counted agents from last time as if they had just joined | The same review | It waits for each launched agent itself. Tested by restarting with `--keep` |
+| gpt-oss-120b | Writer and solver agreed on a question that makes no sense: "Arun paints 3/10 of a wall using 2/3 of a paint bucket. How much paint does he use?", answer 1/5. It was in our own demo | Claude read the demo output while preparing a review | The hub drops multiplication stories that don't take a part of an amount. In the recordings this finds 2 questions that both agents had agreed on |
 | AI reviewer | Said the hub, agents, attacks and tests were missing | It was given only four files and a different repo | Nothing to fix. They are in this repo |
 
 ## What we took from Gemini's review
