@@ -1,10 +1,13 @@
 import time
 
 import pytest
+from fastapi.testclient import TestClient
 
 from agents.base import HubRefused
 from agents.writer import Writer
 from hub import audit, settings
+from hub.app import create_app
+from hub.db import Database
 from shared.messages import Identity
 
 
@@ -155,3 +158,15 @@ def test_strangers_cannot_hide_things_from_the_dashboard(net, writer):
     assert any(e["actor"].startswith(forger.agent_id + " pretending") for e in seen["log"])
     assert any(e["action"] == "ask" for e in seen["log"])
     assert [e["seq"] for e in seen["log"]] == sorted((e["seq"] for e in seen["log"]), reverse=True)
+
+
+def test_a_public_hub_takes_agents_only_from_its_own_computer():
+    app = create_app(Database(), "token", public=True)
+    inside, outside = TestClient(app, client=("127.0.0.1", 1)), TestClient(app, client=("10.0.0.9", 1))
+    fake = {"X-Forwarded-For": "127.0.0.1"}
+    for path in ("/register", "/act"):
+        assert outside.post(path, json={}, headers=fake).status_code == 403
+        assert inside.post(path, json={}).status_code == 400
+    assert outside.get("/").status_code == 200
+    assert outside.get("/human/overview").status_code == 401
+    assert outside.get("/human/overview", headers={"X-Human-Token": "token"}).status_code == 200

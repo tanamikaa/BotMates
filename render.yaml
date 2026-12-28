@@ -1,0 +1,16 @@
+# Puts BotMates online on Render's free plan. See "Put it online" in README.md.
+services:
+  - type: web
+    name: botmates
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run.py --public --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: BOTMATES_HUMAN_TOKEN  # Render makes one up and keeps it
+        generateValue: true
+      - key: BOTMATES_PAUSE  # the free plan has a small CPU
+        value: "1.5"

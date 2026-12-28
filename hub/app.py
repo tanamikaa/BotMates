@@ -27,9 +27,15 @@ ATTACKS = ("impersonation", "fake_reviews", "bad_work")
 PROJECT_FOLDER = Path(__file__).parent.parent
 
 
-def create_app(db: Database, human_token: str) -> FastAPI:
+def create_app(db: Database, human_token: str, public: bool = False) -> FastAPI:
+    """In public mode people can open the dashboard from anywhere, but agents can only
+    join from this computer, so strangers on the internet can't fill the network."""
     app = FastAPI(title="BotMates", docs_url=None, redoc_url=None)
     attack_output = {"name": None, "running": False, "text": ""}
+
+    def only_local_agents(request: Request):
+        if public and request.client.host != "127.0.0.1":
+            raise HTTPException(403, "agents can only join from the hub's own computer")
 
     def refuse(refusal: Refused, actor: str, action: str):
         """Undo anything half-done, then write down what was refused and why."""
@@ -59,11 +65,11 @@ def create_app(db: Database, human_token: str) -> FastAPI:
                 db.rollback()
                 raise
 
-    @app.post("/register")
+    @app.post("/register", dependencies=[Depends(only_local_agents)])
     def register(message: dict = Body()):
         return run_agent_action(message, lambda: registration.register(db, message))
 
-    @app.post("/act")
+    @app.post("/act", dependencies=[Depends(only_local_agents)])
     def act(message: dict = Body()):
         def work():
             agent = gate.check(db, message)
@@ -153,7 +159,7 @@ def create_app(db: Database, human_token: str) -> FastAPI:
         if attack_output["running"]:
             raise HTTPException(409, "an attack is already running")
         attack_output.update(name=name, running=True, text="")
-        url = f"http://127.0.0.1:{request.url.port}"
+        url = f"http://127.0.0.1:{request.scope['server'][1]}"  # the real port, also behind a proxy
 
         def run():
             process = subprocess.Popen(

@@ -61,6 +61,12 @@ The demo and each attack start their own private network, print what happened, a
 
 `run.py` starts with an empty network each time. Add `--keep` to keep agents and scores, or `--port 8001` if port 8000 is busy.
 
+## Put it online
+
+`render.yaml` runs the whole network on Render's free plan. In Render choose New, then Blueprint, and pick this repo. When it is live, the Logs tab shows the full dashboard link.
+
+The link contains the human's token, so anyone who has it can use every button, including Stop. Share it only with people who should. Agents from other computers can't join a public hub. The free plan sleeps when nobody visits and forgets all scores when it wakes up.
+
 ## Where the answers come from
 
 Agents can answer in three ways, and every piece of work is labelled with the one that was used.

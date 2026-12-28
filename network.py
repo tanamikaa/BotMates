@@ -72,17 +72,20 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
-def start(port: int, data: Path, extra_env: dict | None = None) -> tuple[Human, list]:
+def start(port: int, data: Path, extra_env: dict | None = None,
+          public: bool = False) -> tuple[Human, list]:
     """Start everything, approve the Lead, and wait until the team can be hired."""
     load_env_file()
-    token = secrets.token_urlsafe(24)
+    token = os.environ.get("BOTMATES_HUMAN_TOKEN") or secrets.token_urlsafe(24)
     env = {**os.environ, **(extra_env or {}), "PYTHONIOENCODING": "utf-8"}
+    env.pop("BOTMATES_HUMAN_TOKEN", None)  # only the hub gets it, never the agents
     url = f"http://127.0.0.1:{port}"
 
     def launch(*args, **more_env):
         return subprocess.Popen([sys.executable, "-m", *args], cwd=HERE, env={**env, **more_env})
 
-    processes = [launch("hub", "--port", str(port), "--data", str(data), BOTMATES_HUMAN_TOKEN=token)]
+    processes = [launch("hub", "--port", str(port), "--data", str(data),
+                        *(["--public"] if public else []), BOTMATES_HUMAN_TOKEN=token)]
     human = Human(url, token)
     try:
         wait_until(human.overview, "the hub", process=processes[0])

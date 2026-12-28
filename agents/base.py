@@ -1,9 +1,14 @@
 """What every agent has in common: a key pair, a signed connection and a work loop."""
+import os
 import time
 
 import httpx
 
 from shared.messages import Identity
+
+
+# Seconds between two looks at the inbox. A small server needs a longer pause.
+PAUSE = float(os.environ.get("BOTMATES_PAUSE", 0.3))
 
 
 class HubRefused(Exception):
@@ -59,7 +64,7 @@ class Agent:
             self.do_job(job)
         return len(waiting)
 
-    def run_forever(self, pause: float = 0.3):
+    def run_forever(self, pause: float = PAUSE):
         while True:
             try:
                 self.work_once()

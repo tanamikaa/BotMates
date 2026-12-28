@@ -1,7 +1,7 @@
 """Leads a quiz from a teacher's request to a finished paper."""
 import time
 
-from agents.base import Agent, HubRefused
+from agents.base import PAUSE, Agent, HubRefused
 
 SPARE_QUESTIONS = 2  # a few may be dropped by the checks
 MOST_TRIES = 3   # workers per step
@@ -78,7 +78,7 @@ class Lead(Agent):
             outcome = self.act("job_status", job_id=job_id)
             if outcome["state"] != "assigned":
                 return outcome
-            time.sleep(0.2)
+            time.sleep(PAUSE)
 
     def leave_review(self, job_id: str, outcome: dict):
         if outcome["state"] == "cancelled":
