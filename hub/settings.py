@@ -28,6 +28,7 @@ ENTRY_TESTS = 2       # secret tests a newcomer gets for each skill
 # in their own private network so that every run gives the same numbers.
 SURPRISE_TEST_RATE = float(os.environ.get("BOTMATES_SURPRISE_RATE", 0.25))
 MAX_OPEN_JOBS = 5     # per hiring agent
+MAX_STRANGER_JOBS = 5  # waiting for one worker, from hiring agents no person approved
 JOB_SECONDS = 180
 ONLINE_SECONDS = 60   # an agent silent for longer than this is treated as switched off
 

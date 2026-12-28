@@ -27,6 +27,11 @@ def test_good_question_passes():
     ({"a": None}, "can't be read"),
     ({"a": ["1/4"]}, "can't be read"),
     ({"text": ""}, "too short"),
+    ({"text": GOOD["text"] + " See http://spam.example"}, "link or an address"),
+    ({"text": GOOD["text"] + " Write to me@spam.example"}, "link or an address"),
+    ({"text": GOOD["text"] + " Go to spam.com now"}, "link or an address"),
+    ({"text": GOOD["text"] + " (Answer: 7/12)"}, "other numbers"),
+    ({"text": GOOD["text"] + " Call 98765"}, "other numbers"),
 ])
 def test_bad_questions_are_caught(change, words):
     assert words in checker.find_problem({**GOOD, **change})

@@ -544,14 +544,14 @@ function drawQuiz() {
   if (!data.quiz) return;
   const state = data.quiz.state, notes = { waiting: "Not published yet. Read it, then decide.", rejected: "You rejected this quiz. Nothing was published." };
   $("quiz-actions").hidden = state !== "waiting";
-  $("quiz-note").textContent = [notes[state] || "Every sum was checked by code, solved by a second agent and approved by you.", data.quiz.note].filter(Boolean).join(" ");
+  $("quiz-note").textContent = [notes[state] || (data.quiz.questions.some(q => q.doubt) ? "Every sum was checked by code and approved by you." : "Every sum was checked by code, solved by a second agent and approved by you."), state === "done" && data.quiz.questions.some(q => q.doubt) ? "" : data.quiz.note].filter(Boolean).join(" ");
   if (data.quiz.job_id === lastQuiz) return;
   const first = lastQuiz === null && lastSeq === null;
   lastQuiz = data.quiz.job_id;
   $("quiz-box").hidden = false;
   $("quiz-title").textContent = data.quiz.title;
   $("quiz").replaceChildren(...data.quiz.questions.map((q, i) => {
-    const line = el("li", {}, el("span", {}, q.text), el("b", {}, q.answer));
+    const line = el("li", {}, el("span", {}, q.text, q.doubt ? el("div", { class: "bad sub" }, "⚠ The solver got a different answer") : null), el("b", {}, q.answer));
     if (!calm && !first) line.animate([{ opacity: 0, transform: "translateX(-14px)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: i * 110, fill: "backwards" });
     return line;
   }));

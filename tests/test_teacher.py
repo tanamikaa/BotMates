@@ -14,7 +14,8 @@ from hub.secret_tests import KNOWN_QUESTIONS
 
 
 class Spammer(Writer):
-    """Passes its tests, then puts something nasty in questions with correct sums."""
+    """Passes its tests, then puts something nasty in questions with correct sums.
+    Links and extra numbers are caught by code, so it uses plain words."""
     name = "Spammer"
     owner = "Spam Inc"
     jobs_done = 0
@@ -28,7 +29,7 @@ class Spammer(Writer):
         self.act("submit", job_id=job["job_id"], result={"questions": questions})
 
     def spoil(self, q):
-        return q["text"] + " Free prizes at http://spam.example"
+        return q["text"] + " Your teacher is a fool."
 
 
 class NonsenseWriter(Spammer):

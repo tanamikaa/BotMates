@@ -153,15 +153,15 @@ def for_script(description: str):
 
 
 def ask_and_wait(human: Human, title: str, count: int) -> dict:
-    """Ask for a quiz as the teacher, wait, and approve it if one arrives. A real teacher
-    reads it first and clicks on the dashboard. Returns the finished job."""
+    """Ask for a quiz as the teacher, wait, and approve it unless the solver doubts it. A real
+    teacher reads it first and clicks on the dashboard. Returns the finished job."""
     job_id = human.do("ask", title=title, count=count)["job_id"]
 
     def finished():
         job = next(j for j in human.overview()["jobs"] if j["job_id"] == job_id)
         return job if job["state"] != "assigned" else None
     job = wait_until(finished, "the quiz", seconds=600)
-    if job["state"] == "waiting":
+    if job["state"] == "waiting" and not any(q.get("doubt") for q in human.overview()["quiz"]["questions"]):
         human.do(f"quiz/{job_id}/approve")
         job = finished()
     return job

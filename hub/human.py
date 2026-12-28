@@ -119,13 +119,13 @@ def approve_quiz(db, job_id: str) -> dict:
 
 def reject_quiz(db, job_id: str, senseless: bool) -> dict:
     """The writer always loses points. The solver does too if the questions make no sense,
-    because it said it could solve them. Bad words are not the solver's fault."""
+    unless it had disagreed with them. Bad words are not the solver's fault."""
     quiz, solved = _finish(db, job_id, "rejected")
     reason = "the teacher said the questions make no sense" if senseless \
         else "the teacher said the wording is not suitable"
     audit.record(db, "human", "reject_quiz", "rejected", f"rejected {quiz['title']}: {reason}", request=job_id)
     _settle(db, db.one("SELECT * FROM jobs WHERE job_id = ?", solved["from_job"]), reason)
-    if senseless:
+    if senseless and solved["state"] == "passed":
         _settle(db, solved, reason)
     return {"ok": True}
 
@@ -170,11 +170,21 @@ def overview(db) -> dict:
                   "ORDER BY quizzes.created_at DESC LIMIT 1")
     if quiz:
         quiz["questions"] = json.loads(quiz["questions"])
-    jobs = db.all("SELECT job_id, skill, requester_id, worker_id, state, is_test, made_by, report, "
-                  "created_at FROM jobs ORDER BY created_at DESC LIMIT 40")
+    # Strangers can create jobs and log entries, so they can't push out what matters.
+    jobs = db.all(
+        "SELECT job_id, skill, requester_id, worker_id, state, is_test, made_by, report, created_at FROM "
+        "(SELECT *, ROW_NUMBER() OVER (PARTITION BY requester_id = 'human' OR requester_id IN "
+        "(SELECT agent_id FROM agents WHERE approved = 1) ORDER BY created_at DESC) AS place FROM jobs) "
+        "WHERE place <= 40 ORDER BY created_at DESC")
     for job in jobs:
         job["report"] = json.loads(job["report"] or "null")
-    log = db.all("SELECT * FROM log ORDER BY seq DESC LIMIT 200")
+    log = db.all(
+        "SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY CASE "
+        "WHEN actor IN ('human', 'hub') THEN actor "
+        "WHEN actor IN (SELECT agent_id FROM agents WHERE let_in = 1 OR approved = 1) THEN actor "
+        "WHEN actor LIKE 'ag\\_% pretending to be %' ESCAPE '\\' THEN 'forgers' "
+        "ELSE 'strangers' END ORDER BY seq DESC) AS place FROM log) "
+        "WHERE place <= 60 ORDER BY seq DESC")
     for entry in log:
         entry["details"] = json.loads(entry["details"])
     return {"agents": agents, "jobs": jobs, "quiz": quiz, "log": log,

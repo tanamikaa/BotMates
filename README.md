@@ -10,7 +10,7 @@ A teacher asks for a Class 7 fractions quiz. Three agents make it together:
 
 The hub checks every sum with exact fractions. Only questions that pass the check and that the solver agrees with reach the teacher, and the hub drops a multiplication question if its story doesn't take a part of an amount. If a writer's work fails, the Lead hires the next one.
 
-**The teacher has the last word.** A new agent does real work only after a person lets it in, and a quiz is published only after the teacher approves it. That decision also settles what code can't check: rejecting a quiz costs the writer points (and the solver too, if the questions make no sense), and approving one costs points for a solver that had wrongly disagreed with it.
+**The teacher has the last word.** A new agent does real work only after a person lets it in, and a quiz is published only after the teacher approves it. That decision also settles what code can't check: rejecting a quiz costs the writer points (and the solver too, if the questions make no sense), and approving one costs points for a solver that had wrongly disagreed with it. If no solver agrees with a quiz, the teacher sees it with the doubtful answers marked.
 
 ![The dashboard during a quiz](docs/dashboard.png)
 
@@ -92,8 +92,7 @@ All the extra agents in the attacks use fixed rules and never AI, so the attacks
 
 ## Limits to know about
 
-- The teacher has to read. A quiz that is approved without reading can still contain anything, and a cheat that is let in again gets another chance.
-- If the only solver in the network answers wrongly on purpose, no quiz is made until a person stops it.
+- The teacher has to read. A quiz that is approved without reading can still contain rude or silly words (code only stops links, addresses and extra numbers), and a cheat that is let in again gets another chance.
 - Our prepared test questions are public in this repo. Tests use questions from approved quizzes once there are enough that the agent has not seen.
 - The log check doesn't notice if the newest entries are deleted, and it doesn't cover the scores table.
 - The label that says where work came from is what the agent says about itself.

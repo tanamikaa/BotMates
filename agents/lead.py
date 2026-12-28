@@ -13,11 +13,12 @@ class Lead(Agent):
     owner = "Ananya (teacher)"
     skills = ["make_quiz"]
     permissions = ["take_jobs", "post_jobs", "write_reviews", "publish_quiz"]
+    disputed = None  # the latest solving job that ended in disagreement
 
     def do_job(self, request: dict):
         """Get questions written and solved. If the solver doesn't agree with them,
-        start again with a different writer."""
-        used_writers = []
+        start again with a different writer. If nobody agrees, let the teacher decide."""
+        used_writers, self.disputed = [], None
         for _ in range(MOST_ROUNDS):
             written, writer = self.get_done(
                 "write_quiz", "I need a writer for this quiz", skip=used_writers,
@@ -36,6 +37,13 @@ class Lead(Agent):
                     if refusal.status != 409:  # 409 means nothing here is fit for the teacher
                         raise
             used_writers.append(writer)
+        if self.disputed:
+            try:
+                return self.act("publish", job_id=request["job_id"], solve_job=self.disputed,
+                                reason="the solver and the answer key disagree, so the teacher has to look")
+            except HubRefused as refusal:
+                if refusal.status != 409:
+                    raise
         self.act("give_up", job_id=request["job_id"],
                  reason="no questions passed both the maths check and a solver, a person should look")
 
@@ -60,6 +68,8 @@ class Lead(Agent):
             self.leave_review(job_id, outcome)
             if outcome["state"] == "passed":
                 return job_id, worker
+            if outcome["state"] == "disputed":
+                self.disputed = job_id
             tried.append(worker)
         return None, None
 

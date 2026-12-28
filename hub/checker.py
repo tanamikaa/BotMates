@@ -9,6 +9,7 @@ from fractions import Fraction
 from hub import settings
 
 NUMBER = re.compile(r"(?:(\d{1,3}) )?(\d{1,4})(?:/(\d{1,4}))?")
+CONTACT = re.compile(r"https?:|www\.|@|\w\.(?:com|net|org|io|xyz)\b", re.IGNORECASE)
 OPERATIONS = {
     "+": lambda a, b: a + b,
     "-": lambda a, b: a - b,
@@ -30,6 +31,12 @@ def read_number(value) -> Fraction | None:
 
 def _appears_in(number: str, text: str) -> bool:
     return re.search(rf"(?<![\d/]){re.escape(number)}(?![\d/])", text) is not None
+
+
+def _other_numbers(question: dict, text: str) -> bool:
+    for number in sorted((str(question[k]).strip() for k in ("a", "b")), key=len, reverse=True):
+        text = re.sub(rf"(?<![\d/]){re.escape(number)}(?![\d/])", " ", text)
+    return re.search(r"\d", text) is not None
 
 
 def find_problem(question) -> str | None:
@@ -54,6 +61,10 @@ def find_problem(question) -> str | None:
         return f"answer key says {answer}, correct answer is {correct}"
     if not all(_appears_in(str(question[k]).strip(), text) for k in ("a", "b")):
         return "numbers in the sum are not the numbers in the text"
+    if CONTACT.search(text):
+        return "the text contains a link or an address"
+    if _other_numbers(question, text):
+        return "the text contains other numbers, such as the answer or a phone number"
     return None
 
 

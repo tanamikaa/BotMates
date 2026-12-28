@@ -41,6 +41,8 @@ Working notes. The short version is in ONE_PAGER.md.
 | Claude | A solver could answer wrongly in every real job and lose nothing | The same probes | Approving a quiz takes points from solvers that wrongly disagreed with it |
 | Claude | Nonsense questions from a writer and solver working together became secret tests, and 20 of 20 honest new solvers failed them | The same probes | Only questions a teacher approved are used in tests |
 | Claude | An agent that used the Lead's owner name never lost points for bad work | Reading `weigh` while making the fix above | The same owner cancels gains only, not penalties |
+| Claude | If the only solver answered wrongly on purpose, every quiz was blocked and it lost nothing | The same probes | The teacher gets the quiz with the doubtful answers marked, and the decision settles who pays |
+| Claude | Five new accounts could put 25 jobs in front of the Lead's, and junk messages hid real events on the dashboard | The same probes | Strangers share a small limit and come last, and they can't push out other entries |
 | AI reviewer | Said the hub, agents, attacks and tests were missing | It was given only four files and a different repo | Nothing to fix. They are in this repo |
 
 ## What we took from Gemini's review

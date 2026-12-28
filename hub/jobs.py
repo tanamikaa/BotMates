@@ -67,6 +67,13 @@ def hire(db, agent: dict, body: dict) -> dict:
     if open_jobs >= settings.MAX_OPEN_JOBS:
         raise Refused(429, "too many open jobs")
 
+    if not agent["approved"]:
+        waiting = db.value("SELECT COUNT(*) FROM jobs WHERE worker_id = ? AND state = 'assigned' "
+                           "AND requester_id IN (SELECT agent_id FROM agents WHERE approved = 0)",
+                           worker["agent_id"])
+        if waiting >= settings.MAX_STRANGER_JOBS:
+            raise Refused(429, f"{worker['name']} has enough work from agents nobody approved")
+
     spec, answer_key = _spec_for(db, agent, skill, body)
     job_id, now = secret_tests.new_job_id(), time.time()
     db.run(
@@ -82,10 +89,11 @@ def hire(db, agent: dict, body: dict) -> dict:
 
 def inbox(db, agent: dict, body: dict) -> dict:
     """Jobs waiting for this agent. It isn't told who is asking, so it can't
-    tell a real job from a secret test."""
+    tell a real job from a secret test. Work for agents that nobody approved comes last."""
     close_late_jobs(db)
     waiting = db.all("SELECT job_id, skill, spec, deadline FROM jobs WHERE worker_id = ? "
-                     "AND state = 'assigned' AND not_before <= ? ORDER BY not_before",
+                     "AND state = 'assigned' AND not_before <= ? ORDER BY requester_id IN "
+                     "(SELECT agent_id FROM agents WHERE approved = 0), not_before",
                      agent["agent_id"], time.time())
     return {"jobs": [{**job, "spec": json.loads(job["spec"])} for job in waiting]}
 
@@ -186,13 +194,17 @@ def publish(db, agent: dict, body: dict) -> dict:
     if request["skill"] != "make_quiz" or request["state"] != "assigned":
         raise Refused(409, "this is not an open quiz request")
     solved = db.one("SELECT * FROM jobs WHERE job_id = ? AND requester_id = ? "
-                    "AND skill = 'solve_quiz' AND state = 'passed'",
+                    "AND skill = 'solve_quiz' AND state IN ('passed', 'disputed')",
                     need(body, "solve_job", str), agent["agent_id"])
     if not solved:
         raise Refused(409, "only questions that were written, checked and solved can be published")
 
     texts, answers = json.loads(solved["spec"])["questions"], json.loads(solved["answer_key"])
-    agreed = [{"text": texts[i], "answer": answers[i]} for i in json.loads(solved["report"])["good"]]
+    good = json.loads(solved["report"])["good"]
+    if solved["state"] == "passed":
+        agreed = [{"text": texts[i], "answer": answers[i]} for i in good]
+    else:  # nobody could settle it, so the teacher sees which answers the solver doubts
+        agreed = [{"text": text, "answer": answers[i], "doubt": i not in good} for i, text in enumerate(texts)]
     agreed = _drop_unclear(db, solved["from_job"], agreed)
     if not agreed:
         raise Refused(409, "no question has a story that fits its sum")
@@ -200,6 +212,8 @@ def publish(db, agent: dict, body: dict) -> dict:
     questions = agreed[:spec["count"]]
     note = "" if len(questions) == spec["count"] else \
         f"Only {len(questions)} of {spec['count']} questions passed every check."
+    if solved["state"] == "disputed":
+        note = "The solver disagreed with the marked answers. Work them out yourself before you decide. " + note
     db.run("INSERT INTO quizzes VALUES (?,?,?,?,?,?)", request["job_id"], spec["title"],
            json.dumps(questions), note, time.time(), solved["job_id"])
     db.run("UPDATE jobs SET state = 'waiting' WHERE job_id = ?", request["job_id"])

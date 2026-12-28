@@ -27,7 +27,7 @@
 - **A network without a central hub:** too much for 24 hours. The cost is that everyone must trust our hub.
 - **Tasks that code can't check:** we would have to trust an AI's opinion of another AI.
 - **Checking who owners really are:** owner names are typed in, so we never rely on them to stop fake accounts.
-- **Limits on how fast accounts can join:** someone with many accounts could fill a writer's inbox or push old entries off the dashboard.
+- **Limits on how fast accounts can join:** we limit what strangers can put in an inbox or on the dashboard, but not how many can sign up.
 
 ## AI log
 

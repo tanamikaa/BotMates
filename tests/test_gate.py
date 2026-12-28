@@ -122,3 +122,36 @@ def test_refusals_are_logged_with_a_reason(net, writer):
     last = net.db.one("SELECT * FROM log ORDER BY seq DESC LIMIT 1")
     assert (last["actor"], last["action"], last["outcome"]) == (writer.agent_id, "discover", "refused")
     assert "post_jobs" in last["reason"]
+
+
+def test_strangers_cannot_fill_a_workers_inbox(net, writer):
+    lead = net.lead()
+    strangers = [net.join(Writer, f"S{n}", f"O{n}", ["take_jobs", "post_jobs"], pass_tests=False) for n in range(3)]
+    accepted = 0
+    for stranger in strangers:
+        for _ in range(5):
+            try:
+                stranger.act("hire", skill="write_quiz", worker_id=writer.agent_id, count=3)
+                accepted += 1
+            except HubRefused as refusal:
+                assert "nobody approved" in refusal.reason
+    assert accepted == settings.MAX_STRANGER_JOBS
+    real = lead.act("hire", skill="write_quiz", worker_id=writer.agent_id, count=3)["job_id"]
+    assert writer.act("inbox")["jobs"][0]["job_id"] == real
+
+
+def test_strangers_cannot_hide_things_from_the_dashboard(net, writer):
+    net.lead()
+    request = net.as_human("ask", title="x", count=5).json()["job_id"]
+    forger = net.join(Writer, "Forger", "Someone", pass_tests=False, let_in=False)
+    with pytest.raises(HubRefused):
+        forger.send("/act", forger.identity.sign("inbox", {}, claim_id=writer.agent_id))
+    for _ in range(250):
+        net.http.post("/act", json={"agent_id": "ag_1 pretending to be x", "action": "y", "body": {}})
+    for n in range(25):
+        net.join(Writer, f"N{n}", f"O{n}", pass_tests=False, let_in=False)
+    seen = net.http.get("/human/overview", headers={"X-Human-Token": "test-token"}).json()
+    assert request in [j["job_id"] for j in seen["jobs"]]
+    assert any(e["actor"].startswith(forger.agent_id + " pretending") for e in seen["log"])
+    assert any(e["action"] == "ask" for e in seen["log"])
+    assert [e["seq"] for e in seen["log"]] == sorted((e["seq"] for e in seen["log"]), reverse=True)

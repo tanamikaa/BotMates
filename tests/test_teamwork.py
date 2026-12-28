@@ -121,12 +121,40 @@ def test_solver_never_receives_the_answer_key(net, writer, solver):
     assert all(isinstance(q, str) for q in seen["spec"]["questions"])
 
 
-def test_disagreement_goes_to_a_person_and_costs_nobody_points(net, writer):
+def test_disagreement_goes_to_the_teacher_who_settles_it(net, writer):
+    """Even the only solver in the network can't block good work for free."""
     lead, confused = net.lead(), net.join(ConfusedSolver)
     confused.confused = True
     with working(writer), working(confused):
-        assert ask(net, lead)["state"] == "needs_human"
+        job = net.as_human("ask", title="Fractions", count=5).json()["job_id"]
+        lead.work_once()
+    quiz = net.db.one("SELECT * FROM quizzes")
+    assert all(q["doubt"] for q in json.loads(quiz["questions"]))
+    assert "disagreed" in quiz["note"]
     assert net.score(confused, "solve_quiz") == 10
+    net.as_human(f"quiz/{job}/approve")
+    assert net.score(confused, "solve_quiz") == -10
+
+
+def test_a_solver_that_was_right_to_disagree_keeps_its_points(net, solver):
+    class Rambler(Writer):
+        honest = True
+
+        def do_job(self, job):
+            questions = brain.write_with_rules(job["spec"]["count"])
+            for q in questions if not self.honest else []:
+                q["text"] = f"{q['a']} of the {q['b']} went to the market. What now?" if q["op"] == "*" \
+                    else f"{q['a']} and {q['b']} went to the market. What now?"
+            self.act("submit", job_id=job["job_id"], result={"questions": questions})
+
+    lead, rambler = net.lead(), net.join(Rambler)
+    rambler.honest = False
+    with working(rambler), working(solver):
+        job = net.as_human("ask", title="Fractions", count=5).json()["job_id"]
+        lead.work_once()
+    net.as_human(f"quiz/{job}/reject-sense")
+    assert net.score(rambler) < 0
+    assert net.score(solver, "solve_quiz") == 10
 
 
 def test_second_writer_is_hired_when_the_solver_disagrees(net, writer, solver):
