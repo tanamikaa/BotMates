@@ -20,6 +20,15 @@ PERMISSION_NEEDED = {
 }
 
 
+def check_text(message: dict):
+    """Refuse text that can't be sent on. JSON can carry half a character (\\ud800), and
+    passing one to another agent would break that agent's inbox, not the sender's."""
+    try:
+        json.dumps(message, ensure_ascii=False).encode()
+    except UnicodeEncodeError:
+        raise Refused(400, "the message contains a broken character")
+
+
 def everything_is_stopped(db) -> bool:
     return bool(db.one("SELECT 1 FROM switches WHERE name = 'stop_all' AND value = 'on'"))
 

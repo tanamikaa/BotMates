@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | Impersonation | Copied a name, forged a signature, replayed, edited and delayed messages | Refused all of them. The victim stayed at 10 | 0 to -20 | A stolen private key works until a person stops that agent |
 | Fake reviews | 10 fake customers hired it for real jobs and gave five stars | Accepted the reviews and counted them as zero | 10 to 10 | A partner that did honest work first raised it to 17. It could give only the 7 points it had earned |
-| Bad work | Half the answers wrong, marked "verified" | Checked every answer, hired another writer, and the teacher still got the quiz | 10 to -12 | Correct sums with nonsense wording earned 7 points. The solver disagreed, so the Lead hired another writer and the teacher never saw them |
+| Bad work | Half the answers wrong, marked "verified" | Checked every answer, hired another writer, and the teacher still got the quiz | 10 to -12 | Correct sums with nonsense wording earned 7 points. The solver (on built-in rules here, not AI) disagreed, so the Lead hired another writer and the teacher never saw them |
 
 ## What we left out
 

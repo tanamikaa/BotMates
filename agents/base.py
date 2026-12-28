@@ -31,7 +31,11 @@ class Agent:
     def send(self, path: str, message: dict) -> dict:
         response = self.http.post(path, json=message)
         if response.status_code != 200:
-            raise HubRefused(response.status_code, response.json().get("error", response.text))
+            try:
+                reason = response.json()["error"]
+            except (ValueError, KeyError, TypeError):  # the hub itself had a problem
+                reason = response.text[:200]
+            raise HubRefused(response.status_code, reason)
         return response.json()
 
     def register(self) -> dict:
@@ -62,6 +66,6 @@ class Agent:
                 time.sleep(pause)
             except HubRefused as refusal:
                 print(f"[{self.name}] hub refused: {refusal.reason}", flush=True)
-                time.sleep(2)  # stopped by a human, or the job was cancelled
+                time.sleep(2)  # stopped by a human, the job was cancelled, or the hub had a problem
             except httpx.TransportError:
                 return  # the hub is gone, so there is nothing left to do

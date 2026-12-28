@@ -34,6 +34,7 @@ def create_app(db: Database, human_token: str) -> FastAPI:
     def refuse(refusal: Refused, actor: str, action: str):
         """Undo anything half-done, then write down what was refused and why."""
         db.rollback()
+        actor, action = (text.encode(errors="replace").decode() for text in (actor, action))
         penalty = {}
         if refusal.forged_by:
             penalty = {"points": settings.FORGERY}
@@ -48,6 +49,7 @@ def create_app(db: Database, human_token: str) -> FastAPI:
     def run_agent_action(message: dict, work):
         with db.lock:
             try:
+                gate.check_text(message)
                 result = work()
                 db.commit()
                 return result

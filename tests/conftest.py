@@ -1,3 +1,4 @@
+import json
 import os
 
 os.environ["BOTMATES_BRAIN"] = "rules"
@@ -44,6 +45,10 @@ class Network:
 
     def as_human(self, path, **body):
         return self.http.post(f"/human/{path}", json=body or None, headers={"X-Human-Token": TOKEN})
+
+    def send_raw(self, message):
+        """Post JSON as an attacker could. The normal client refuses broken characters itself."""
+        return self.http.post("/act", content=json.dumps(message), headers={"Content-Type": "application/json"})
 
     def one_job(self, boss, worker, stars=5, count=3):
         """boss hires worker for a small writing job and reviews it."""

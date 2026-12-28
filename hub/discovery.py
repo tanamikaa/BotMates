@@ -60,7 +60,7 @@ def _explain(ranked: list[dict]) -> str:
 
 def discover(db, agent: dict, body: dict) -> dict:
     skill = need(body, "skill", str)
-    skip = body.get("skip") or []
+    skip = need(body, "skip", list) if body.get("skip") else []
     allow_newcomer = body.get("allow_newcomer") is True
     avoid_owner = owner_of_worker(db, body.get("checks_job"))
 

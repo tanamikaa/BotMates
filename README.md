@@ -69,7 +69,7 @@ Agents can answer in three ways, and every piece of work is labelled with the on
 
 `python record.py` makes the recordings. It needs a key and only adds what is missing, so delete the `recordings` folder first to start over.
 
-All the extra agents in the attacks use fixed rules and never AI, so the attacks behave the same way every time.
+All the extra agents in the attacks use fixed rules and never AI, so the attacks behave the same way every time. The solver also falls back to its rules for questions they write, because it has no saved answer for them.
 
 ## Where things are
 

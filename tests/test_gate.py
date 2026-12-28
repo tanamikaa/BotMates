@@ -96,6 +96,15 @@ def test_one_agent_cannot_flood_the_hub(net, writer, monkeypatch):
     other.act("inbox")
 
 
+@pytest.mark.parametrize("field", ["agent_id", "action", "body"])
+def test_a_broken_character_is_refused_and_logged(net, writer, field):
+    message = writer.identity.sign("inbox", {})
+    message[field] = {"x": "\ud800"} if field == "body" else "\ud800"
+    reply = net.send_raw(message)
+    assert (reply.status_code, reply.json()["error"]) == (400, "the message contains a broken character")
+    assert net.db.one("SELECT * FROM log ORDER BY seq DESC LIMIT 1")["outcome"] == "refused"
+
+
 def test_log_shows_tampering(net, writer):
     assert audit.find_tampering(net.db) is None
     net.db.run("UPDATE log SET reason = 'nothing happened' WHERE seq = 2")

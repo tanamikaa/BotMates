@@ -71,6 +71,35 @@ def test_discovery_explains_everyone_it_passed_over(net, writer, solver):
     assert "does not offer" in reasons["Anushka Solver"]
 
 
+def test_discovery_refuses_a_strange_skip_list(net, writer):
+    with pytest.raises(HubRefused, match="'skip' is missing or has the wrong type"):
+        net.lead().act("discover", skill="write_quiz", skip=5)
+
+
+def test_a_writer_cannot_break_the_solvers_inbox(net, writer, solver):
+    lead = net.lead()
+    job = lead.act("hire", skill="write_quiz", worker_id=writer.agent_id, count=5)["job_id"]
+    questions = brain.write_with_rules(5)
+    questions[0]["text"] += " \ud800"
+    message = writer.identity.sign("submit", {"job_id": job, "result": {"questions": questions}})
+    assert net.send_raw(message).status_code == 400
+    assert lead.act("job_status", job_id=job)["state"] == "assigned"
+    assert solver.act("inbox")["jobs"] == []
+
+
+def test_an_agent_keeps_working_after_a_hub_error(monkeypatch):
+    replies = [httpx.Response(500, text="Internal Server Error"), httpx.Response(200, json={"jobs": []})]
+
+    def answer(request):
+        if not replies:
+            raise httpx.ConnectError("the hub is gone")
+        return replies.pop(0)
+
+    monkeypatch.setattr(time, "sleep", lambda s: None)
+    Writer(httpx.Client(transport=httpx.MockTransport(answer), base_url="http://hub")).run_forever()
+    assert replies == []
+
+
 def test_nobody_checks_work_from_their_own_owner(net, writer):
     lead = net.lead()
     insider = net.join(Solver, "Insider", writer.owner)
