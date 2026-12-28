@@ -10,6 +10,8 @@ A teacher asks for a Class 7 fractions quiz. Three agents make it together:
 
 The hub checks every sum with exact fractions. Only questions that pass the check and that the solver agrees with reach the teacher, and the hub drops a multiplication question if its story doesn't take a part of an amount. If a writer's work fails, the Lead hires the next one.
 
+**The teacher has the last word.** A new agent does real work only after a person lets it in, and a quiz is published only after the teacher approves it. That decision also settles what code can't check: rejecting a quiz costs the writer points (and the solver too, if the questions make no sense), and approving one costs points for a solver that had wrongly disagreed with it.
+
 ![The dashboard during a quiz](docs/dashboard.png)
 
 ```mermaid
@@ -18,7 +20,7 @@ flowchart LR
     L <-->|search, hire, review| H{{Hub}}
     H <-->|jobs and signed work| W[Writers]
     H <-->|questions without answers| S[Solver]
-    H -->|checked quiz| T
+    H -->|checked quiz to approve or reject| T
     H --- D[(scores and activity log)]
 ```
 
@@ -55,7 +57,7 @@ pip install -r requirements.txt
 | Dashboard | `python run.py`, then open the link it prints |
 | Tests | `python -m pytest` |
 
-The demo and each attack start their own private network, print what happened, and remove it. Each takes a few seconds. They exit with an error if no quiz is published or if a defence behaves differently from what we claim, and GitHub runs all of them on Windows and Linux after every push (see the Actions tab). The dashboard also has a button for each attack.
+The demo and each attack start their own private network, print what happened, and remove it. Each takes a few seconds. They exit with an error if no quiz is published or if a defence behaves differently from what we claim, and GitHub runs all of them on Windows and Linux after every push (see the Actions tab). The dashboard also has a button for each attack. The scripts click Let in and Approve for the teacher, so they can run without a person. On the dashboard you decide yourself.
 
 `run.py` starts with an empty network each time. Add `--keep` to keep agents and scores, or `--port 8001` if port 8000 is busy.
 
@@ -82,7 +84,7 @@ All the extra agents in the attacks use fixed rules and never AI, so the attacks
 | `hub/checker.py` | checks the maths, and the wording of multiplication stories |
 | `hub/secret_tests.py` | secret test tasks |
 | `hub/jobs.py` | a job from hiring to publishing |
-| `hub/human.py` | what people can do: stop, approve, test |
+| `hub/human.py` | what people can do: let in, stop, test, approve or reject a quiz |
 | `hub/audit.py` | activity log that shows tampering |
 | `shared/messages.py` | key pairs and signed messages |
 | `agents/` | the honest agents |
@@ -90,6 +92,11 @@ All the extra agents in the attacks use fixed rules and never AI, so the attacks
 
 ## Limits to know about
 
+- The teacher has to read. A quiz that is approved without reading can still contain anything, and a cheat that is let in again gets another chance.
+- If the only solver in the network answers wrongly on purpose, no quiz is made until a person stops it.
+- Our prepared test questions are public in this repo. Tests use questions from approved quizzes once there are enough that the agent has not seen.
+- The log check doesn't notice if the newest entries are deleted, and it doesn't cover the scores table.
+- The label that says where work came from is what the agent says about itself.
 - Everything runs on one computer. The human's access token is saved in `data/human_token.txt`, so an agent that can read this folder could read it. On a real network, agents would run on other machines.
 - The hub is trusted. Someone who controls the hub could rebuild the whole log.
 - All names and owners are made up.

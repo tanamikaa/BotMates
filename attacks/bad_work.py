@@ -7,7 +7,7 @@ from fractions import Fraction
 import network
 from agents import brain
 from agents.writer import Writer
-from attacks.helpers import change, cleaned_up, expect, title, verdict, working
+from attacks.helpers import change, cleaned_up, expect, let_in, title, verdict, working
 
 MOST_REQUESTS = 6
 
@@ -69,10 +69,12 @@ def wait_for_real_job(human, cheat: Cheat) -> tuple[dict, dict, list[dict]]:
 def run(human):
     quick, salad = QuickQuizzes(human.url), WordSalad(human.url)
     quick.register()
+    let_in(human, quick)
     with cleaned_up(human, [quick]):
         quick.work_once()
         wrong_answers(human, quick)
     salad.register()
+    let_in(human, salad)
     with cleaned_up(human, [salad]):
         salad.work_once()
         nonsense_wording(human, salad)
@@ -84,7 +86,8 @@ def wrong_answers(human, quick: QuickQuizzes):
     title("Attack 3: bad work")
     start = human.score(quick.agent_id, "write_quiz")
     print(f"Quick Quizzes passed its entry tests honestly and has {start:g} points.")
-    print("It waits for a real job, planning to cheat.\n")
+    print("It waits for a real job, planning to cheat.")
+    print("The teacher saw a clean record and let it in.\n")
     with working(quick):
         request, job, jobs = wait_for_real_job(human, quick)
         report = job["report"]

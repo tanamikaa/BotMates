@@ -27,7 +27,9 @@ class ConfusedSolver(Solver):
 def ask(net, lead, count=10):
     net.as_human("ask", title="Fractions", count=count)
     lead.work_once()
-    return net.db.one("SELECT * FROM jobs WHERE skill = 'make_quiz' ORDER BY created_at DESC LIMIT 1")
+    latest = "SELECT * FROM jobs WHERE skill = 'make_quiz' ORDER BY created_at DESC LIMIT 1"
+    net.as_human(f"quiz/{net.db.one(latest)['job_id']}/approve")
+    return net.db.one(latest)
 
 
 def test_three_agents_finish_a_quiz(net, writer, solver):

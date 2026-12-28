@@ -188,6 +188,11 @@ tr.new td { animation: fresh 2s; } @keyframes fresh { from { background: color-m
     <h2 id="quiz-title"></h2>
     <p class="hint" id="quiz-note"></p>
     <ol id="quiz"></ol>
+    <div class="row" id="quiz-actions" style="margin-top:14px" hidden>
+      <button class="main" data-decide="approve">✓ Approve and publish</button>
+      <button class="stop" data-decide="reject-words">✗ Unsuitable words</button>
+      <button class="stop" data-decide="reject-sense">✗ Questions make no sense</button>
+    </div>
   </section>
 
   <section class="wide">
@@ -431,7 +436,11 @@ async function act(entry) {
       stamp(target, { passed: "✓ CHECKED", failed: "✗ WRONG", disputed: "? DISPUTED" }[entry.outcome], entry.outcome === "passed");
       if (d.points !== undefined) { await sleep(350); points(target, d.points); } break;
     case "review": await fly("star", who, "hub", 340); await fly("star", "hub", target, 340); points(target, d.points); break;
-    case "publish": await fly("paper", "hub", "human"); confetti(); break;
+    case "publish": await fly("paper", "hub", "human"); break;
+    case "approve_quiz": confetti(); break;
+    case "reject_quiz": stamp("human", "✗ REJECTED", false); break;
+    case "settle": points(target, d.points); break;
+    case "let_in": pop("bubble", target, "I'm in!"); break;
     case "stop": stamp(target, "■ STOPPED", false); break;
     case "resume": pop("bubble", target, "I'm back!"); break;
     case "stop_all": stamp("hub", "■ ALL STOPPED", false); break;
@@ -446,7 +455,8 @@ function tell(entry) {
     hire: `${who} hired ${worker}`, submit: `${who} handed in work: "${entry.reason}"`, secret_test: `The hub sent ${worker} a secret test`,
     check_work: `The hub checked ${worker}'s ${entry.details.secret_test ? "secret test" : "work"}: ${entry.reason}, ${entry.outcome}`,
     review: `${who} gave ${worker} ${entry.details.stars} stars, which counted for ${number(entry.details.points || 0)} points`,
-    publish: `${who} delivered the quiz to you`, give_up: `${who} needs a person to look at this`,
+    publish: `${who} brought the quiz to you. Read it, then approve or reject it`,
+    approve_quiz: "You approved the quiz, so it is published", reject_quiz: `You ${entry.reason}`, let_in: `You ${entry.reason}`, settle: `${worker} lost points: ${entry.reason}`, give_up: `${who} needs a person to look at this`,
   };
   const text = entry.outcome === "refused" ? `The hub refused ${who}: ${entry.reason}` : lines[entry.action] || `${who}: ${withNames(entry.reason)}`;
   $("story").replaceChildren(el("span", {}, text));
@@ -499,10 +509,12 @@ function agentRows(agent, low, high) {
     el("td", {}, ...scores),
     el("td", { class: "sub" }, agent.permissions.map(p => p.replace("_", " ")).join(", "),
       agent.waiting_permissions.length ? el("div", {}, "waiting for you: " + agent.waiting_permissions.join(", ").replace("_", " ")) : null),
-    el("td", { class: "nowrap " + (stopped ? "bad" : "good") }, stopped ? "■ Stopped" : "● Active"),
+    el("td", { class: "nowrap " + (stopped ? "bad" : "good") }, stopped ? "■ Stopped" : "● Active",
+      stopped || agent.let_in ? null : el("div", { class: "sub" }, "waiting for you to let it in")),
     el("td", {}, el("div", { class: "row" },
       stopped ? button("Resume", "resume") : button("Stop", "stop", "stop"),
       stopped ? null : agent.approved ? button("Remove approval", "unapprove") : button("Approve", "approve"),
+      stopped || agent.let_in ? null : button("Let in", "let-in", "main"),
       stopped || agent.approved ? null : button("Secret test", "test"))))];
   if (openAgent === agent.agent_id) {
     const lines = agent.history.map(h => el("tr", {},
@@ -515,7 +527,7 @@ function agentRows(agent, low, high) {
 }
 
 const STATES = { assigned: "working...", passed: "✓ passed the check", failed: "✗ failed the check", disputed: "? solver and writer disagree",
-  expired: "✗ never delivered", cancelled: "■ cancelled", done: "✓ delivered", needs_human: "? needs a person to look" };
+  expired: "✗ never delivered", cancelled: "■ cancelled", waiting: "waiting for you to read it", done: "✓ approved and published", rejected: "✗ you rejected it", needs_human: "? needs a person to look" };
 
 function drawTeam() {
   const request = data.jobs.find(j => j.skill === "make_quiz");
@@ -529,12 +541,15 @@ function drawTeam() {
 }
 
 function drawQuiz() {
-  if (!data.quiz || data.quiz.job_id === lastQuiz) return;
+  if (!data.quiz) return;
+  const state = data.quiz.state, notes = { waiting: "Not published yet. Read it, then decide.", rejected: "You rejected this quiz. Nothing was published." };
+  $("quiz-actions").hidden = state !== "waiting";
+  $("quiz-note").textContent = [notes[state] || "Every sum was checked by code, solved by a second agent and approved by you.", data.quiz.note].filter(Boolean).join(" ");
+  if (data.quiz.job_id === lastQuiz) return;
   const first = lastQuiz === null && lastSeq === null;
   lastQuiz = data.quiz.job_id;
   $("quiz-box").hidden = false;
   $("quiz-title").textContent = data.quiz.title;
-  $("quiz-note").textContent = data.quiz.note || "Every sum was checked by code and solved by a second agent.";
   $("quiz").replaceChildren(...data.quiz.questions.map((q, i) => {
     const line = el("li", {}, el("span", {}, q.text), el("b", {}, q.answer));
     if (!calm && !first) line.animate([{ opacity: 0, transform: "translateX(-14px)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: i * 110, fill: "backwards" });
@@ -603,6 +618,7 @@ $("ask").addEventListener("submit", event => {
 $("stop-all").addEventListener("click", () => press(data && data.stopped ? "resume-all" : "stop-all"));
 for (const id of ["filter", "hide-stopped"]) $(id).addEventListener("change", () => data && draw());
 document.querySelectorAll("[data-attack]").forEach(b => b.addEventListener("click", () => press("attack/" + b.dataset.attack)));
+document.querySelectorAll("[data-decide]").forEach(b => b.addEventListener("click", () => press(`quiz/${data.quiz.job_id}/${b.dataset.decide}`)));
 $("check-log").addEventListener("click", async () => {
   const result = await call("check-log", "GET");
   $("log-result").textContent = result.broken_at

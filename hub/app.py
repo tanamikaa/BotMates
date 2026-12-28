@@ -127,7 +127,19 @@ def create_app(db: Database, human_token: str) -> FastAPI:
             "resume": lambda: human.resume(db, agent_id),
             "approve": lambda: human.approve(db, agent_id, True),
             "unapprove": lambda: human.approve(db, agent_id, False),
+            "let-in": lambda: human.let_in(db, agent_id),
             "test": lambda: human.send_test(db, agent_id),
+        }
+        if command not in commands:
+            raise HTTPException(404, "no such command")
+        return run_human_action(commands[command])
+
+    @app.post("/human/quiz/{job_id}/{command}", dependencies=[Depends(only_human)])
+    def decide(job_id: str, command: str):
+        commands = {
+            "approve": lambda: human.approve_quiz(db, job_id),
+            "reject-words": lambda: human.reject_quiz(db, job_id, senseless=False),
+            "reject-sense": lambda: human.reject_quiz(db, job_id, senseless=True),
         }
         if command not in commands:
             raise HTTPException(404, "no such command")

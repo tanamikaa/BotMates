@@ -24,7 +24,7 @@ class Network:
         self.db = Database()
         self.http = TestClient(create_app(self.db, TOKEN))
 
-    def join(self, kind, name=None, owner=None, permissions=None, pass_tests=True):
+    def join(self, kind, name=None, owner=None, permissions=None, pass_tests=True, let_in=True):
         agent = kind(self.http)
         agent.name = name or agent.name
         agent.owner = owner or agent.owner
@@ -32,6 +32,8 @@ class Network:
         agent.register()
         if pass_tests and kind is not Lead:
             agent.work_once()
+        if let_in:
+            self.as_human(f"agents/{agent.agent_id}/let-in")
         return agent
 
     def lead(self):

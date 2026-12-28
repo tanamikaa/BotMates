@@ -51,6 +51,11 @@ def verdict(blocked: str, got_through: str):
     print(f"Got through:  {got_through}")
 
 
+def let_in(human, agent: Agent):
+    """The teacher is fooled by a clean record and allows this agent to do real work."""
+    human.do(f"agents/{agent.agent_id}/let-in")
+
+
 @contextlib.contextmanager
 def working(agent: Agent):
     """Keep an agent answering its inbox in the background."""

@@ -33,7 +33,7 @@ class Lead(Agent):
                         "publish", job_id=request["job_id"], solve_job=solved,
                         reason="questions passed the maths check and an independent solver agreed")
                 except HubRefused as refusal:
-                    if refusal.status != 409:  # 409 means nothing here is fit to publish
+                    if refusal.status != 409:  # 409 means nothing here is fit for the teacher
                         raise
             used_writers.append(writer)
         self.act("give_up", job_id=request["job_id"],

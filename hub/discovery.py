@@ -27,7 +27,7 @@ def owner_of_worker(db, job_id) -> str | None:
     return row["owner"] if row else None
 
 
-def why_not(db, worker: dict, skill: str, avoid_owner: str | None = None) -> str | None:
+def why_not(db, hirer: dict, worker: dict, skill: str, avoid_owner: str | None = None) -> str | None:
     """The reason this agent can't be hired, or None if it can."""
     if skill not in json.loads(worker["skills"]):
         return "does not offer this skill"
@@ -39,6 +39,8 @@ def why_not(db, worker: dict, skill: str, avoid_owner: str | None = None) -> str
         return "is not allowed to take jobs"
     if avoid_owner and worker["owner"].lower() == avoid_owner.lower():
         return "has the same owner as the agent whose work it would check"
+    if hirer["approved"] and not (worker["let_in"] or worker["approved"]):
+        return "is waiting for a person to let it in"
     points = trust.score(db, worker["agent_id"], skill)
     if points < settings.HIRE_LINE:
         return f"score {points:g} is below the hiring line of {settings.HIRE_LINE}"
@@ -66,7 +68,7 @@ def discover(db, agent: dict, body: dict) -> dict:
 
     ranked, passed_over = [], []
     for worker in db.all("SELECT * FROM agents WHERE agent_id != ?", agent["agent_id"]):
-        reason = why_not(db, worker, skill, avoid_owner)
+        reason = why_not(db, agent, worker, skill, avoid_owner)
         if not reason and worker["agent_id"] in skip:
             reason = "already tried for this task"
         if reason:

@@ -10,6 +10,7 @@
 4. An agent can never hand out more points in total than its own standing.
    So a group of fake accounts can't create trust. It can only pass on, once,
    what one of them earned with real work.
+5. The teacher's decision about a finished quiz settles what code can't check.
 """
 import time
 
@@ -38,7 +39,7 @@ def standing(db, agent_id: str) -> float:
 def weigh(db, giver_id: str, receiver_id: str, points: float) -> float:
     """How much of these points really counts, given who is behind them."""
     owners = db.all("SELECT owner FROM agents WHERE agent_id IN (?, ?)", giver_id, receiver_id)
-    if len(owners) == 2 and owners[0]["owner"].lower() == owners[1]["owner"].lower():
+    if points > 0 and len(owners) == 2 and owners[0]["owner"].lower() == owners[1]["owner"].lower():
         return 0.0
     if is_approved(db, giver_id):
         return points
@@ -74,6 +75,11 @@ def add_from_test(db, job: dict, points: float, reason: str) -> float:
             job["worker_id"], job["skill"])
         points = min(points, max(0.0, settings.MAX_TEST_POINTS - so_far))
     return _save(db, job["worker_id"], job["skill"], points, "test", "hub", job["job_id"], reason)
+
+
+def add_from_teacher(db, job: dict, points: float, reason: str) -> float:
+    """Points from the person who read the finished quiz. They always count in full."""
+    return _save(db, job["worker_id"], job["skill"], points, "teacher", "human", job["job_id"], reason)
 
 
 def punish_forgery(db, agent_id: str, claimed_id: str):

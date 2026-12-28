@@ -4,7 +4,7 @@ Run it: python -m attacks.fake_reviews
 """
 import network
 from attacks.helpers import (
-    ScriptedWriter, attempt, change, cleaned_up, expect, title, verdict, working)
+    ScriptedWriter, attempt, change, cleaned_up, expect, let_in, title, verdict, working)
 
 FAKE_ACCOUNTS = 10
 BOOSTS = 20
@@ -55,6 +55,7 @@ def run(human):
 
     # The partner joins early and behaves, because it is needed for the last part.
     partner.register()
+    let_in(human, partner)
     do_one_honest_job(human, partner)
     for agent in [star, *fakes]:
         agent.register()

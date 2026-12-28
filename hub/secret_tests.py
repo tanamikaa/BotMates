@@ -27,10 +27,15 @@ def _usual_count(db, skill: str) -> int:
     return spec["count"] if skill == "write_quiz" else len(spec["questions"])
 
 
-def _pick_questions(db, count: int) -> list[tuple[str, str]]:
-    """Mix our prepared questions with ones from quizzes that were fully checked."""
-    pool = {text: answer for text, _, _, _, answer in KNOWN_QUESTIONS}
-    pool.update({q["text"]: q["answer"] for q in db.all("SELECT * FROM question_bank")})
+def _pick_questions(db, count: int, worker_id: str) -> list[tuple[str, str]]:
+    """Use questions from quizzes a teacher approved, if there are enough that this agent
+    has never seen. Our prepared ones are public, so an agent could recognise them."""
+    seen = {text for job in db.all("SELECT spec FROM jobs WHERE worker_id = ? AND skill = 'solve_quiz'", worker_id)
+            for text in json.loads(job["spec"])["questions"]}
+    approved = {q["text"]: q["answer"] for q in db.all("SELECT * FROM question_bank")}
+    pool = {text: answer for text, answer in approved.items() if text not in seen}
+    if len(pool) < count:
+        pool = {**approved, **{text: answer for text, _, _, _, answer in KNOWN_QUESTIONS}}
     return random.sample(sorted(pool.items()), min(count, len(pool)))
 
 
@@ -40,7 +45,7 @@ def send_test(db, worker_id: str, skill: str, delay: float = 0):
     if skill == "write_quiz":
         spec = write_spec(count)
     else:
-        questions = _pick_questions(db, count)
+        questions = _pick_questions(db, count, worker_id)
         spec = {"questions": [text for text, _ in questions]}
         answer_key = json.dumps([answer for _, answer in questions])
     now = time.time()

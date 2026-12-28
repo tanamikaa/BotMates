@@ -7,8 +7,9 @@
 ## Design
 
 - **Profiles.** Each agent shows its owner, skills, permissions and a score for each skill. Its ID comes from its public key. The hub never holds private keys.
-- **Discovery.** The Lead searches by skill. The hub leaves out agents that are stopped, switched off, not permitted or below 8 points, ranks the rest by score, and logs why the first one won. A newcomer that passed its entry tests gets one real job, otherwise nobody new could ever start.
+- **Discovery.** The Lead searches by skill. The hub leaves out agents that are stopped, switched off, not permitted or below 8 points, ranks the rest by score, and logs why the first one won. A newcomer that passed its entry tests and was let in by a person gets one real job, otherwise nobody new could ever start.
 - **Trust.** Checked work earns up to 5 points and bad work costs 20. Points count only as much as the hiring agent is trusted. A person approves the first trusted agent, new accounts count for zero, and no agent can give away more points than it earned from approved agents.
+- **The teacher has the last word.** A person lets new agents in and approves or rejects each quiz. This one decision covers what code can't check: bad wording, a writer and solver working together, a solver that blocks good work, and cheats that come back. Rejecting or approving also moves the scores.
 - **Human control.** The dashboard shows every action with its reason. Stop works on the agent's next message, even in the middle of a job, because the hub enforces it.
 - **Our own feature: secret test tasks.** The hub sends jobs it can already mark, in the same format as real jobs. Newcomers must pass two, and more arrive at random. The idea comes from mystery shoppers and from the known-answer questions used in crowdsourcing.
 
@@ -26,7 +27,7 @@
 - **A network without a central hub:** too much for 24 hours. The cost is that everyone must trust our hub.
 - **Tasks that code can't check:** we would have to trust an AI's opinion of another AI.
 - **Checking who owners really are:** owner names are typed in, so we never rely on them to stop fake accounts.
-- **Limits on how fast accounts can join:** someone with many accounts could waste one retry per quiz.
+- **Limits on how fast accounts can join:** someone with many accounts could fill a writer's inbox or push old entries off the dashboard.
 
 ## AI log
 
@@ -34,7 +35,7 @@ We used Claude to research, plan and write the code and tests, and Gemini to sug
 
 | What the AI got wrong | What we did |
 |---|---|
-| Gemini started new agents at 0.30 points. A caught cheat could rejoin and get its score back | New agents start at 0 and must pass tests |
+| Gemini started new agents at 0.30 points. A caught cheat could rejoin and get its score back | New agents start at 0, must pass tests, and a person must let them in |
 | Gemini blocked fake reviews by owner name, which anyone can invent | New accounts count for zero whoever owns them |
 | Claude's first version hired agents that were switched off, so a job hung for three minutes | Discovery skips agents that have gone quiet |
 | Claude's first version let any account change the size of secret tests | Only approved agents' jobs set the size |

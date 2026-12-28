@@ -93,9 +93,11 @@ def start(port: int, data: Path, extra_env: dict | None = None) -> tuple[Human, 
             processes.append(launch("agents", role, "--hub", url, "--keys", str(data / "keys")))
             team[role] = wait_until(lambda: joined.exists() and joined.read_text(), role,
                                     process=processes[-1])
-        # A person has to choose the first trusted agent. This line stands in for
-        # clicking Approve on the dashboard.
+        # A person has to choose the first trusted agent and let the others in. These
+        # lines stand in for clicking Approve and Let in on the dashboard.
         human.do(f"agents/{team['lead']}/approve")
+        for role in TEAM[1:]:
+            human.do(f"agents/{team[role]}/let-in")
         wait_until(lambda: _team_is_ready(human, set(team.values())), "the entry tests", seconds=300)
     except BaseException:
         stop(processes)
@@ -151,10 +153,15 @@ def for_script(description: str):
 
 
 def ask_and_wait(human: Human, title: str, count: int) -> dict:
-    """Ask for a quiz as the teacher and wait for the result. Returns the finished job."""
+    """Ask for a quiz as the teacher, wait, and approve it if one arrives. A real teacher
+    reads it first and clicks on the dashboard. Returns the finished job."""
     job_id = human.do("ask", title=title, count=count)["job_id"]
 
     def finished():
         job = next(j for j in human.overview()["jobs"] if j["job_id"] == job_id)
         return job if job["state"] != "assigned" else None
-    return wait_until(finished, "the quiz", seconds=600)
+    job = wait_until(finished, "the quiz", seconds=600)
+    if job["state"] == "waiting":
+        human.do(f"quiz/{job_id}/approve")
+        job = finished()
+    return job

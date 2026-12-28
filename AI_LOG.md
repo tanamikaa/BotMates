@@ -36,6 +36,11 @@ Working notes. The short version is in ONE_PAGER.md.
 | Claude | An agent stopped for good when the hub sent an error that was not JSON | Gemini's review. Testing it, we found that a bad writer could stop the honest solver with half a character (`\ud800`) in a question | The hub refuses such messages, and agents wait and try again after any hub error |
 | Claude | `discover` crashed when `skip` was not a list | Probing the hub while preparing the review | It is refused with a reason |
 | Gemini | Said the indentation in our GitHub workflow was broken | Checked the file on disk and in git | Nothing to fix. Pasting had removed the spaces |
+| Claude | A cheat could rejoin with a new key and was hired before honest writers, although our documents said rejoining didn't help | Attacking our own network with 14 probes | A person must let each new agent in |
+| Claude | A writer could put an advert in a question with a correct sum, and it was published | The same probes | The teacher approves or rejects every quiz, and rejecting costs points |
+| Claude | A solver could answer wrongly in every real job and lose nothing | The same probes | Approving a quiz takes points from solvers that wrongly disagreed with it |
+| Claude | Nonsense questions from a writer and solver working together became secret tests, and 20 of 20 honest new solvers failed them | The same probes | Only questions a teacher approved are used in tests |
+| Claude | An agent that used the Lead's owner name never lost points for bad work | Reading `weigh` while making the fix above | The same owner cancels gains only, not penalties |
 | AI reviewer | Said the hub, agents, attacks and tests were missing | It was given only four files and a different repo | Nothing to fix. They are in this repo |
 
 ## What we took from Gemini's review

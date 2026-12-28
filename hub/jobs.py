@@ -59,7 +59,7 @@ def hire(db, agent: dict, body: dict) -> dict:
     if not worker or worker["agent_id"] == agent["agent_id"]:
         raise Refused(404, "no such agent to hire")
     avoid_owner = discovery.owner_of_worker(db, body.get("from_job")) if skill == "solve_quiz" else None
-    problem = discovery.why_not(db, worker, skill, avoid_owner)
+    problem = discovery.why_not(db, agent, worker, skill, avoid_owner)
     if problem:
         raise Refused(409, f"can't hire {worker['name']}: {problem}")
     open_jobs = db.value("SELECT COUNT(*) FROM jobs WHERE requester_id = ? AND state = 'assigned'",
@@ -71,9 +71,10 @@ def hire(db, agent: dict, body: dict) -> dict:
     job_id, now = secret_tests.new_job_id(), time.time()
     db.run(
         "INSERT INTO jobs (job_id, skill, spec, answer_key, requester_id, worker_id, "
-        "not_before, deadline, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+        "not_before, deadline, created_at, from_job) VALUES (?,?,?,?,?,?,?,?,?,?)",
         job_id, skill, json.dumps(spec), json.dumps(answer_key) if answer_key else None,
-        agent["agent_id"], worker["agent_id"], now, now + settings.JOB_SECONDS, now)
+        agent["agent_id"], worker["agent_id"], now, now + settings.JOB_SECONDS, now,
+        body["from_job"] if skill == "solve_quiz" else None)
     audit.record(db, agent["agent_id"], "hire", "ok", _why(body),
                  job=job_id, worker=worker["agent_id"], skill=skill)
     return {"job_id": job_id}
@@ -162,14 +163,12 @@ def review(db, agent: dict, body: dict) -> dict:
     return {"counted": round(counted, 2)}
 
 
-def _drop_unclear(db, agent: dict, agreed: list[dict]) -> list[dict]:
+def _drop_unclear(db, writing_job: str, agreed: list[dict]) -> list[dict]:
     """Leave out questions whose story doesn't fit the sum, even if the solver agreed.
     Nobody loses points, because this is a rule about wording and not a proof."""
-    written = {}
-    for job in db.all("SELECT result, report FROM jobs WHERE requester_id = ? "
-                      "AND skill = 'write_quiz' AND state = 'passed'", agent["agent_id"]):
-        questions = json.loads(job["result"])["questions"]
-        written.update({questions[i]["text"]: questions[i] for i in json.loads(job["report"])["good"]})
+    source = db.one("SELECT result, report FROM jobs WHERE job_id = ?", writing_job)
+    questions = json.loads(source["result"])["questions"]
+    written = {questions[i]["text"]: questions[i] for i in json.loads(source["report"])["good"]}
     clear = []
     for question in agreed:
         if checker.story_fits_product(written[question["text"]]):
@@ -181,8 +180,8 @@ def _drop_unclear(db, agent: dict, agreed: list[dict]) -> list[dict]:
 
 
 def publish(db, agent: dict, body: dict) -> dict:
-    """Hand the quiz to the human. The hub builds it from checked work, so the
-    publishing agent can't change a question on the way."""
+    """Put the quiz in front of the teacher, who approves or rejects it (see human.py).
+    The hub builds it from checked work, so the agent can't change a question on the way."""
     request = _own_job(db, body, "worker_id", agent)
     if request["skill"] != "make_quiz" or request["state"] != "assigned":
         raise Refused(409, "this is not an open quiz request")
@@ -194,18 +193,16 @@ def publish(db, agent: dict, body: dict) -> dict:
 
     texts, answers = json.loads(solved["spec"])["questions"], json.loads(solved["answer_key"])
     agreed = [{"text": texts[i], "answer": answers[i]} for i in json.loads(solved["report"])["good"]]
-    agreed = _drop_unclear(db, agent, agreed)
+    agreed = _drop_unclear(db, solved["from_job"], agreed)
     if not agreed:
         raise Refused(409, "no question has a story that fits its sum")
     spec = json.loads(request["spec"])
     questions = agreed[:spec["count"]]
     note = "" if len(questions) == spec["count"] else \
         f"Only {len(questions)} of {spec['count']} questions passed every check."
-    db.run("INSERT INTO quizzes VALUES (?,?,?,?,?)", request["job_id"], spec["title"],
-           json.dumps(questions), note, time.time())
-    db.run("UPDATE jobs SET state = 'done' WHERE job_id = ?", request["job_id"])
-    for question in agreed:
-        db.run("INSERT OR IGNORE INTO question_bank VALUES (?,?)", question["text"], question["answer"])
+    db.run("INSERT INTO quizzes VALUES (?,?,?,?,?,?)", request["job_id"], spec["title"],
+           json.dumps(questions), note, time.time(), solved["job_id"])
+    db.run("UPDATE jobs SET state = 'waiting' WHERE job_id = ?", request["job_id"])
     audit.record(db, agent["agent_id"], "publish", "ok", _why(body),
                  request=request["job_id"], questions=len(questions))
     return {"questions": len(questions)}
