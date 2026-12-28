@@ -4,7 +4,7 @@ from agents.base import Agent
 
 
 class Writer(Agent):
-    name = "Asha Writer"
+    name = "Suhani Writer"
     owner = "Bright Books"
     skills = ["write_quiz"]
     permissions = ["take_jobs"]
@@ -21,7 +21,7 @@ class Writer(Agent):
 class SecondWriter(Writer):
     """A second honest writer, so discovery has a real choice to make. It can use a
     different AI model, and in offline mode it makes one mistake per set."""
-    name = "Vikram Writer"
+    name = "Shyam Writer"
     owner = "Sunrise Tutors"
     model = "second"
     slips = 1

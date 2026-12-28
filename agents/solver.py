@@ -4,7 +4,7 @@ from agents.base import Agent
 
 
 class Solver(Agent):
-    name = "Meera Solver"
+    name = "Anushka Solver"
     owner = "Maths Circle"
     skills = ["solve_quiz"]
     permissions = ["take_jobs"]

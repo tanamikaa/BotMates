@@ -40,8 +40,8 @@ def test_three_agents_finish_a_quiz(net, writer, solver):
 def test_lead_picks_the_better_writer_and_says_why(net):
     lead, careless, careful = net.lead(), net.join(SecondWriter), net.join(Writer)
     found = lead.act("discover", skill="write_quiz")
-    assert [w["name"] for w in found["ranked"]] == ["Asha Writer", "Vikram Writer"]
-    assert "Asha Writer" in found["why"] and "Vikram Writer" in found["why"]
+    assert [w["name"] for w in found["ranked"]] == ["Suhani Writer", "Shyam Writer"]
+    assert "Suhani Writer" in found["why"] and "Shyam Writer" in found["why"]
 
 
 def test_newcomer_gets_one_first_job_then_must_compete(net, writer):
@@ -66,7 +66,7 @@ def test_discovery_explains_everyone_it_passed_over(net, writer, solver):
     assert "stopped" in reasons["Stopped"]
     assert "switched off" in reasons["Asleep"]
     assert "below the hiring line" in reasons["Untested"]
-    assert "does not offer" in reasons["Meera Solver"]
+    assert "does not offer" in reasons["Anushka Solver"]
 
 
 def test_nobody_checks_work_from_their_own_owner(net, writer):
